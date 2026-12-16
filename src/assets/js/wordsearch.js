@@ -64,6 +64,8 @@
     }
   }
 
+  FOP.ws = { build, THEMES };
+
   FOP.register('wordsearch', function (root, opts) {
     const theme = opts.theme === 'random' ? Object.keys(THEMES)[opts.seed ? opts.seed % 8 : Math.floor(Math.random() * 8)] : (opts.theme || 'animals');
     const label = opts.label || theme[0].toUpperCase() + theme.slice(1);

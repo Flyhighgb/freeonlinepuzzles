@@ -8,14 +8,16 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { ENGINES, SECTIONS, PAGES, STATIC } = require('./pages');
+const { ENGINES, SECTIONS, PAGES, STATIC, QUIZZES } = require('./pages');
 
 const PREVIEW = process.argv.includes('--preview');
 const SHOW_ADS = !process.argv.includes('--no-ads');
 const SITE = { name: 'Free Online Puzzles', domain: 'https://freeonlinepuzzles.co.uk' };
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, PREVIEW ? 'preview' : 'dist');
-const ENGINE_FILES = { sudoku: 'sudoku', wordsearch: 'wordsearch', crossword: 'crossword', jigsaw: 'jigsaw', nonogram: 'nonogram', crowns: 'crowns', binairo: 'binairo', sliding: 'sliding' };
+// Scripts each engine needs, in load order.
+const ENGINE_FILES = { sudoku: ['sudoku'], wordsearch: ['wordsearch'], crossword: ['crossword'], jigsaw: ['jigsaw'], nonogram: ['nonogram'], crowns: ['crowns'], binairo: ['binairo'], sliding: ['sliding'],
+  quiz: ['quiz'], codeword: ['crossword', 'codeword'], printsheet: ['sudoku', 'wordsearch', 'crossword', 'printsheet'] };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byPath = Object.fromEntries(PAGES.concat(STATIC).map(p => [p.path, p]));
@@ -42,6 +44,9 @@ const ICONS = {
   crowns: '<svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M5 24l-1-14 7 6 5-9 5 9 7-6-1 14z"/></svg>',
   binairo: '<svg viewBox="0 0 32 32" width="30" height="30"><circle cx="11" cy="16" r="6" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="2.4" d="M25 10a6 6 0 1 0 0 12 7 7 0 0 1 0-12z"/></svg>',
   sliding: '<svg viewBox="0 0 32 32" width="30" height="30" fill="#fff"><rect x="5" y="5" width="10" height="10" rx="2"/><rect x="17" y="5" width="10" height="10" rx="2"/><rect x="5" y="17" width="10" height="10" rx="2"/></svg>',
+  quiz: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M11 11a5 5 0 1 1 7 4.6c-1.3.6-2 1.6-2 3V20"/><circle cx="16" cy="25" r="1.2" fill="#fff"/></svg>',
+  codeword: '<svg viewBox="0 0 32 32" width="30" height="30"><g fill="none" stroke="#fff" stroke-width="2.2"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="17" y="4" width="11" height="11" rx="2"/><rect x="4" y="17" width="11" height="11" rx="2"/></g><text x="7" y="13" font-size="8" font-weight="800" fill="#fff" font-family="sans-serif">12</text><text x="20" y="13" font-size="8" font-weight="800" fill="#fff" font-family="sans-serif">7</text><text x="8" y="26" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">A</text></svg>',
+  printsheet: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M9 12V4h14v8M9 23H5V12h22v11h-4"/><rect x="9" y="19" width="14" height="9"/></svg>',
   hub: '<svg viewBox="0 0 32 32" width="30" height="30" fill="#fff"><circle cx="10" cy="10" r="4"/><circle cx="22" cy="10" r="4"/><circle cx="10" cy="22" r="4"/><circle cx="22" cy="22" r="4"/></svg>'
 };
 const LOGO = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path fill="#ffcc2e" d="M4 9h8a4 4 0 1 1 8 0h8v8a4 4 0 1 0 0 8v5H4v-8a4 4 0 1 0 0-8z"/><path fill="#ff6b4a" d="M4 9h8a4 4 0 1 1 8 0h0v21H4v-8a4 4 0 1 0 0-8z" opacity=".9"/></svg>';
@@ -93,11 +98,11 @@ ${PREVIEW ? '<meta name="claude:search" content="Preview of a free online puzzle
 }
 
 function foot(p) {
-  const groups = SECTIONS.filter(s => s.path !== '/daily/').slice(0, 7).map(s => {
+  const groups = SECTIONS.filter(s => s.path !== '/daily/').map(s => {
     const kids = PAGES.filter(q => q.path !== s.path && sectionOf(q.path) === s.path).slice(0, 6);
     return `<div><h4><a href="${link(p.path, s.path)}">${s.label}</a></h4><ul>${kids.map(q => `<li><a href="${link(p.path, q.path)}">${esc(q.h1)}</a></li>`).join('')}</ul></div>`;
   }).join('');
-  const scripts = p.engine ? `<script src="${asset(p.path, 'js/core.js')}"></script>\n<script src="${asset(p.path, 'js/' + ENGINE_FILES[p.engine] + '.js')}"></script>` : `<script src="${asset(p.path, 'js/core.js')}"></script>`;
+  const scripts = ['core'].concat(p.engine ? ENGINE_FILES[p.engine] : []).map(f => `<script src="${asset(p.path, 'js/' + f + '.js')}"></script>`).join('\n');
   return `<footer class="foot"><div class="wrap">
 <div class="cols">${groups}</div>
 <div class="legal">© ${new Date().getFullYear()} freeonlinepuzzles.co.uk · <a href="${link(p.path, '/daily/')}">Daily puzzles</a> · <a href="${link(p.path, '/about/')}">About</a> · <a href="${link(p.path, '/privacy/')}">Privacy and cookies</a></div>
@@ -128,6 +133,9 @@ function puzzlePage(p) {
   const siblings = PAGES.filter(q => q.path !== p.path && sectionOf(q.path) === sec && q.engine);
   const related = siblings.length ? siblings : PAGES.filter(q => q.engine === p.engine && q.path !== p.path);
   const elsewhere = PAGES.filter(q => q.hub && q.path !== sec && q.path !== p.path).slice(0, 8);
+  const bank = p.quizBank ? QUIZZES[p.quizBank] : null;
+  const quizData = bank ? `<script type="application/json" id="quiz-data">${JSON.stringify(bank).replace(/</g, '\\u003c')}</script>` : '';
+  const quizList = bank ? `<section class="band soft"><div class="wrap"><h2>All ${bank.length} questions and answers</h2><p>Tap a question to reveal the answer. Free to use for your own quiz.</p>${[...new Set(bank.map(q => q[0]))].map((rd, n) => `<div class="qa-round"><h3>Round ${n + 1}: ${esc(rd)}</h3><ol class="qa-list">${bank.filter(q => q[0] === rd).map(q => `<li><details><summary>${esc(q[1])}</summary><p>${esc(q[2])}</p></details></li>`).join('')}</ol></div>`).join('')}</div></section>` : '';
   const guide = p.guide ? `<section class="band soft"><div class="wrap"><h2>How to solve sudoku, step by step</h2><div class="grid">${p.guide.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div></div></section>` : '';
   return head(p) + `<main>
 ${crumbsHtml(p)}
@@ -136,12 +144,12 @@ ${crumbsHtml(p)}
 <div class="wrap play">
 <section class="game" data-puzzle="${p.engine}" data-opts='${esc(JSON.stringify(p.opts || {}))}' tabindex="-1" aria-label="${esc(p.h1)} game">
 <p class="loading">Loading puzzle…</p><noscript>This puzzle needs JavaScript switched on.</noscript>
-</section>
+</section>${quizData}
 <aside>${ad('rect', 'sidebar-top')}
 <div class="side-box"><h3>More ${esc(sec === '/daily/' ? 'daily puzzles' : (byPath[sec] ? byPath[sec].h1.replace(/^Free /, '').toLowerCase() : E.name.toLowerCase()))}</h3><ul>${related.slice(0, 8).map(q => `<li><a href="${link(p.path, q.path)}">${esc(q.h1)}</a></li>`).join('')}</ul></div>
 ${ad('tall', 'sidebar-sticky')}</aside>
 </div>
-${guide}
+${guide}${quizList}
 <section class="content wrap">
 ${ad('leader', 'below-puzzle')}
 <div class="cols">
@@ -190,7 +198,7 @@ function homePage() {
   const p = { path: '/', title: 'Free Online Puzzles: Sudoku, Crosswords, Word Search and Jigsaws', description: 'Free online puzzles for everyone: sudoku, crosswords, word searches, jigsaws and logic puzzles, plus new daily puzzles. No sign-up, play on any device.', h1: 'Free online puzzles', intro: '' };
   const daily = byPath['/daily/'].children.map(c => byPath[c]);
   const hubs = SECTIONS.filter(s => s.path !== '/daily/').map(s => byPath[s.path]);
-  const popular = ['/word-search/christmas/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
+  const popular = ['/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
   const faq = [['Are the puzzles really free?', 'Yes. Every puzzle is free with no sign-up and no download. The site is paid for by advertising.'],
     ['Do I need to download anything?', 'No. Puzzles run in your web browser on phones, tablets and computers.'],
     ['Is there a new puzzle every day?', 'Yes. The daily puzzles page has a new sudoku, crossword, word search, jigsaw and crowns puzzle every day, the same for everyone.'],

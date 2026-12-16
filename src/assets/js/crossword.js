@@ -117,6 +117,8 @@
     return best;
   }
 
+  FOP.cw = { generate, BANK };
+
   FOP.register('crossword', function (root, opts) {
     let seed = opts.seed || (Math.random() * 4294967296) >>> 0;
     const target = opts.size === 'large' ? 16 : opts.size === 'mini' ? 7 : 11;

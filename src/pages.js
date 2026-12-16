@@ -63,6 +63,30 @@ const ENGINES = {
       ['Is it like the tango puzzle?', 'It uses the same sun and moon idea. Ours is the classic binairo rule set with unlimited free puzzles.'],
       ['What sizes are there?', 'Easy 6×6, medium 8×8 and hard 10×10.']]
   },
+  quiz: {
+    name: 'Quiz', colour: '#e5383b',
+    howto: ['Read the question and tap the answer you think is right.', 'You will see straight away whether you were right, and the correct answer if not.', 'Each game is 10 questions picked at random from the full list below.', 'Play a single round, or press Play 10 more for a fresh mix.'],
+    tips: ['Hosting a quiz at home? Use the full list of questions and answers below the game.', 'Split into teams of two to four for the best party atmosphere.', 'Read every option before you answer: some are deliberately close.'],
+    faq: [['Can I use these questions for my own quiz?', 'Yes. The full list of questions and answers is below the game, free for home, pub, school and work quizzes.'],
+      ['Are the answers checked?', 'Yes. Every answer has been checked, but if you spot a problem please let us know.'],
+      ['Is it suitable for families?', 'Yes. The questions are family-friendly and suit teenagers and adults. Younger children may need a helping hand.']]
+  },
+  codeword: {
+    name: 'Codeword', colour: '#2a9d8f',
+    howto: ['Every letter of the alphabet has been swapped for a number from 1 to 26.', 'A few letters are given to start you off.', 'Tap a square, then tap a letter. Every square with the same number fills in at once.', 'Work out the words, crack the code and fill the whole grid to win.'],
+    tips: ['Look for short words with given letters, such as a three-letter word ending in E.', 'Common letters (E, T, A, O) usually have the most squares.', 'Use the code key under the grid to keep track of which numbers you have cracked.'],
+    faq: [['What is a codeword puzzle?', 'A codeword (sometimes called a cipher crossword) is a crossword with no clues. Each letter is replaced by a number and you crack the code using the letters you are given.'],
+      ['Is every codeword different?', 'Yes. A new grid and a new code are made every time you press New codeword.'],
+      ['Can I use a keyboard?', 'Yes. Click a square and type a letter. Backspace clears it.']]
+  },
+  printsheet: {
+    name: 'Printable puzzles', colour: '#5a6180',
+    howto: ['Press Print to print the sheet, or choose Save as PDF in the print window.', 'Press New puzzles for a fresh set. Every sheet is different.', 'Tick or untick Include answers to add or remove the answer page.', 'Pages are laid out for A4 paper.'],
+    tips: ['Printing for a group? Press New puzzles between prints so everyone gets a different sheet.', 'Save a few sheets as PDFs for journeys or waiting rooms.', 'Turn off the answers before printing for competitions.'],
+    faq: [['Are the printable puzzles free?', 'Yes. Print as many as you like for personal, school or care home use.'],
+      ['Can I get a PDF?', 'Yes. Press Print and choose Save as PDF (or Microsoft Print to PDF) as the printer.'],
+      ['Are the answers included?', 'Yes. Answers print on a separate last page, and you can switch them off.']]
+  },
   sliding: {
     name: 'Sliding puzzle', colour: '#2443d6',
     howto: ['Slide the tiles into order from 1 in the top left.', 'Tap a tile next to the gap to slide it. Tap further along the same row or column to slide several.', 'Arrow keys also work.', 'Tiles in the right place turn orange.'],
@@ -79,12 +103,16 @@ const SECTIONS = [
   { path: '/crosswords/', label: 'Crosswords' },
   { path: '/jigsaw-puzzles/', label: 'Jigsaws' },
   { path: '/logic-puzzles/', label: 'Logic puzzles' },
+  { path: '/quiz/', label: 'Quizzes' },
+  { path: '/printable/', label: 'Printable' },
   { path: '/kids/', label: 'Kids' },
   { path: '/seniors/', label: 'Seniors' },
   { path: '/daily/', label: 'Daily puzzles', cls: 'daily' }
 ];
 
 const P = (path, engine, opts, title, description, h1, intro, extra) => Object.assign({ path, engine, opts, title, description, h1, intro }, extra || {});
+
+const QUIZZES = { 'christmas-quiz': require('./data/christmas-quiz') };
 
 const PAGES = [
   // ---------- Sudoku ----------
@@ -164,6 +192,45 @@ const PAGES = [
     'Free mini crossword puzzles you can finish in five minutes. Seven clues, a small grid and a new puzzle every time.',
     'Mini crossword', 'Seven clues and a small grid. Ideal for a quick break.', { keyword: 'mini crossword free' }),
 
+  // ---------- Codeword ----------
+  P('/crosswords/codeword/', 'codeword', {}, 'Codeword Puzzles Online Free | Free Online Puzzles',
+    'Play codeword puzzles free online. Every letter is a number: use the letters you are given to crack the code and fill the grid. New puzzle every time.',
+    'Codeword puzzles', 'A crossword with no clues. Each letter has been swapped for a number, and you crack the code from the letters you are given.', { keyword: 'codeword puzzles online free' }),
+
+  // ---------- Quizzes ----------
+  P('/quiz/', null, null, 'Free Quizzes with Answers | Free Online Puzzles',
+    'Free online quizzes with questions and answers: Christmas quiz, general knowledge and more. Play online or use the questions for your own quiz night.',
+    'Free quizzes', 'Play online for a score, or use the questions and answers for your own quiz at home, in the pub or at school.',
+    { hub: true, children: ['/quiz/christmas-quiz-questions/', '/crosswords/general-knowledge/', '/logic-puzzles/crowns/'] }),
+  P('/quiz/christmas-quiz-questions/', 'quiz', { bank: 'christmas', count: 10 }, 'Christmas Quiz Questions and Answers 2026 | Free Online Puzzles',
+    '49 Christmas quiz questions and answers in five rounds: traditions, film and TV, music, food and drink, and general knowledge. Play online or use them for your own quiz.',
+    'Christmas quiz questions and answers', 'Play 10 random questions for a score, or scroll down for all 49 questions and answers in five rounds, ready for your family or office quiz.',
+    { keyword: 'christmas quiz questions', quizBank: 'christmas-quiz' }),
+
+  // ---------- Printable ----------
+  P('/printable/', null, null, 'Free Printable Puzzles: Sudoku, Word Search, Crosswords | Free Online Puzzles',
+    'Free printable puzzles for adults, seniors and kids: sudoku 6 per page, word searches, crosswords and a puzzle book with answers. Print or save as PDF.',
+    'Free printable puzzles', 'Fresh puzzles laid out for A4, with answers on the last page. Print as many as you like or save them as PDFs.',
+    { hub: true, keyword: 'free printable puzzles for adults', children: ['/printable/puzzle-book/', '/printable/sudoku-6-per-page/', '/printable/word-search-for-adults/', '/printable/crossword-puzzles-for-adults/', '/printable/large-print-sudoku/', '/printable/christmas-word-search/'] }),
+  P('/printable/sudoku-6-per-page/', 'printsheet', { type: 'sudoku', perPage: 6, count: 6, level: 'medium' }, 'Printable Sudoku 6 Per Page (Free, with Answers) | Free Online Puzzles',
+    'Free printable sudoku, 6 puzzles per A4 page with answers. A new set every time. Print or save as PDF.',
+    'Printable sudoku, 6 per page', 'Six medium sudoku puzzles on one A4 sheet, with the answers on the next page.', { keyword: 'printable sudoku 6 per page' }),
+  P('/printable/large-print-sudoku/', 'printsheet', { type: 'sudoku', perPage: 1, count: 4, level: 'easy', large: true }, 'Large Print Sudoku Printable (Free) | Free Online Puzzles',
+    'Free large print sudoku to print: one big, easy puzzle per A4 page, with answers. Ideal for seniors.',
+    'Large print sudoku to print', 'One big, clear sudoku per page, four pages per set, plus answers.', { keyword: 'large print sudoku printable' }),
+  P('/printable/word-search-for-adults/', 'printsheet', { type: 'wordsearch', theme: 'random', level: 'hard', count: 2 }, 'Printable Word Search for Adults (Free) | Free Online Puzzles',
+    'Free printable word search puzzles for adults: two 15x15 grids with 16 words each, in all directions. Answers included.',
+    'Printable word search for adults', 'Two challenging word searches per set, with words in all eight directions.', { keyword: 'printable word search for adults' }),
+  P('/printable/christmas-word-search/', 'printsheet', { type: 'wordsearch', theme: 'christmas', level: 'medium', count: 2, title: 'Christmas word search' }, 'Christmas Word Search Printable (Free) | Free Online Puzzles',
+    'Free printable Christmas word search with answers. Two festive puzzles per set, great for classrooms and family gatherings.',
+    'Christmas word search to print', 'Two festive word searches with answers. Print a new set for every table.', { keyword: 'christmas word search printable' }),
+  P('/printable/crossword-puzzles-for-adults/', 'printsheet', { type: 'crossword', target: 16 }, 'Printable Crossword Puzzles for Adults (Free) | Free Online Puzzles',
+    'Free printable crossword puzzles for adults with general knowledge clues and answers. A new crossword every time.',
+    'Printable crosswords for adults', 'A general knowledge crossword on one page, with the answers on the next.', { keyword: 'printable crossword puzzles for adults' }),
+  P('/printable/puzzle-book/', 'printsheet', { type: 'book' }, 'Free Printable Puzzle Book (PDF) | Free Online Puzzles',
+    'A free printable puzzle book: sudoku, word searches and a crossword over five pages, with answers. Print it or save it as a PDF.',
+    'Free printable puzzle book', 'Five pages of mixed puzzles plus answers. Save as PDF for a puzzle book you can take anywhere.', { keyword: 'printable puzzle book pdf free' }),
+
   // ---------- Jigsaws ----------
   P('/jigsaw-puzzles/', 'jigsaw', { pieces: 24 }, 'Free Jigsaw Puzzles Online | Free Online Puzzles',
     'Play free jigsaw puzzles online with real interlocking pieces. Choose 12 to 150 pieces. Landscapes, cities, balloons and more.',
@@ -219,7 +286,7 @@ const PAGES = [
   P('/seniors/', null, null, 'Free Puzzles for Seniors: Large Print Brain Games | Free Online Puzzles',
     'Free puzzles for seniors with large print and easy controls: word search, sudoku, crosswords and jigsaws. Brain games, no sign-up.',
     'Free puzzles for seniors', 'Large print, clear controls and no time pressure. Brain games to enjoy at your own pace.',
-    { hub: true, keyword: 'brain games for seniors free', children: ['/seniors/large-print-word-search/', '/seniors/large-print-sudoku/', '/seniors/easy-crossword/', '/seniors/jigsaw-puzzles/', '/crosswords/kriss-kross/'] }),
+    { hub: true, keyword: 'brain games for seniors free', children: ['/seniors/large-print-word-search/', '/seniors/large-print-sudoku/', '/seniors/easy-crossword/', '/seniors/jigsaw-puzzles/', '/crosswords/kriss-kross/', '/printable/large-print-sudoku/', '/printable/puzzle-book/'] }),
   P('/seniors/large-print-word-search/', 'wordsearch', { theme: 'random', level: 'easy', large: true }, 'Large Print Word Search for Seniors: Free Online | Free Online Puzzles',
     'Large print word search puzzles for seniors. Big letters, easy grids and words going across and down. Free online.',
     'Large print word search', 'Extra-large letters in a 9×9 grid, with words going across and down only.', { keyword: 'large print word search for seniors' }),
@@ -235,9 +302,9 @@ const PAGES = [
 
   // ---------- Daily ----------
   P('/daily/', null, null, 'Daily Puzzles: Free New Puzzles Every Day | Free Online Puzzles',
-    'Free daily puzzles: a new sudoku, crossword, word search, jigsaw and crowns puzzle every day, the same for everyone.',
-    'Daily puzzles', 'Five new puzzles every day, the same for everyone. Come back tomorrow for the next set.',
-    { hub: true, daily: true, keyword: 'daily puzzles free', children: ['/daily/sudoku/', '/daily/crossword/', '/daily/word-search/', '/daily/jigsaw/', '/daily/crowns/'] }),
+    'Free daily puzzles: a new sudoku, crossword, codeword, word search, jigsaw and crowns puzzle every day, the same for everyone.',
+    'Daily puzzles', 'Six new puzzles every day, the same for everyone. Come back tomorrow for the next set.',
+    { hub: true, daily: true, keyword: 'daily puzzles free', children: ['/daily/sudoku/', '/daily/crossword/', '/daily/word-search/', '/daily/jigsaw/', '/daily/crowns/', '/daily/codeword/'] }),
   P('/daily/sudoku/', 'sudoku', { level: 'medium', daily: true }, 'Daily Sudoku Free: Today\'s Puzzle | Free Online Puzzles',
     'Play today\'s free daily sudoku. A new medium puzzle every day, the same for everyone.', 'Daily sudoku', 'Today\'s sudoku. Same puzzle for everyone, new every day at midnight.', { keyword: 'daily sudoku free', doneKey: 'sudoku-daily' }),
   P('/daily/crossword/', 'crossword', { daily: true }, 'Daily Quick Crossword Free | Free Online Puzzles',
@@ -247,7 +314,9 @@ const PAGES = [
   P('/daily/jigsaw/', 'jigsaw', { pieces: 48, daily: true }, 'Daily Jigsaw Puzzle Free | Free Online Puzzles',
     'Play today\'s free daily jigsaw puzzle online. A new picture every day.', 'Daily jigsaw', 'Today\'s picture, in as many pieces as you like.', { keyword: 'daily jigsaw puzzle free', doneKey: 'jigsaw-daily' }),
   P('/daily/crowns/', 'crowns', { level: 'medium', daily: true }, 'Daily Crowns Puzzle | Free Online Puzzles',
-    'Play today\'s free daily crowns logic puzzle. One crown per row, column and region.', 'Daily crowns', 'Today\'s crowns puzzle. New every day at midnight.', { doneKey: 'crowns-daily' })
+    'Play today\'s free daily crowns logic puzzle. One crown per row, column and region.', 'Daily crowns', 'Today\'s crowns puzzle. New every day at midnight.', { doneKey: 'crowns-daily' }),
+  P('/daily/codeword/', 'codeword', { daily: true }, 'Daily Codeword Puzzle Free | Free Online Puzzles',
+    'Play today\'s free daily codeword. Crack the number code to fill the grid. New every day.', 'Daily codeword', 'Today\'s codeword. New every day at midnight.', { doneKey: 'codeword-daily' })
 ];
 
 const STATIC = [
@@ -257,4 +326,4 @@ const STATIC = [
     body: '<p><strong>Draft for review before launch.</strong></p><p>Your puzzle progress, best times and settings are saved only in your own browser (local storage). We do not have accounts and do not collect your name or email address.</p><p>When advertising is switched on, our advertising partners may use cookies to show and measure ads. Visitors in the UK and EEA will be asked for consent first through a cookie banner, and can change their choice at any time.</p><p>Contact details for privacy questions will be added here before launch.</p>' }
 ];
 
-module.exports = { ENGINES, SECTIONS, PAGES, STATIC };
+module.exports = { ENGINES, SECTIONS, PAGES, STATIC, QUIZZES };

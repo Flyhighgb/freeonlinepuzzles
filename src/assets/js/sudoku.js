@@ -91,6 +91,8 @@
     return { puzzle, solution };
   }
 
+  FOP.sdk = { generate, geo, BOXES };
+
   FOP.register('sudoku', function (root, opts) {
     const level = opts.level || 'medium';
     const G = geo(BOXES[opts.size] ? opts.size : 9), N = G.N, T = N * N;
