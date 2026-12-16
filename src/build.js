@@ -28,9 +28,16 @@ function link(from, to) {
   const depth = from.split('/').filter(Boolean).length;
   return ('../'.repeat(depth) + to.replace(/^\//, '') + 'index.html') || 'index.html';
 }
+// Each asset URL carries a short hash of its contents, so browsers fetch new versions straight after a deploy.
+const HASHES = {};
+function version(file) {
+  if (!HASHES[file]) HASHES[file] = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname, 'assets', file))).digest('hex').slice(0, 8);
+  return HASHES[file];
+}
 function asset(from, file) {
-  if (!PREVIEW) return '/assets/' + file;
-  return '../'.repeat(from.split('/').filter(Boolean).length) + 'assets/' + file;
+  const v = '?v=' + version(file);
+  if (!PREVIEW) return '/assets/' + file + v;
+  return '../'.repeat(from.split('/').filter(Boolean).length) + 'assets/' + file + v;
 }
 const sectionOf = p => '/' + p.split('/').filter(Boolean)[0] + '/';
 const ad = (kind, slot) => SHOW_ADS ? `<div class="ad ad-${kind}" data-ad-slot="${slot}" data-label="Advertisement"></div>` : '';
