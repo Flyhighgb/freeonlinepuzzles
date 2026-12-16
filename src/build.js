@@ -266,5 +266,7 @@ for (const p of STATIC) write(p.path.slice(1) + 'index.html', staticPage(p));
 write('404.html', notFound());
 const today = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/'].concat(PAGES.map(p => p.path), STATIC.map(p => p.path)).map(u => `  <url><loc>${SITE.domain}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// Cloudflare Pages headers: pages always revalidate, versioned assets can be cached for a year.
+write('_headers', `/*\n  Cache-Control: public, max-age=0, must-revalidate\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
 console.log(`Built ${PAGES.length + STATIC.length + 1} pages into ${path.relative(ROOT, OUT)}/`);
