@@ -1,0 +1,255 @@
+#!/usr/bin/env node
+/*
+ * Static site builder for freeonlinepuzzles.co.uk. No dependencies.
+ *   node src/build.js            -> dist/     (production: clean URLs like /sudoku/)
+ *   node src/build.js --preview  -> preview/  (relative links to index.html, for local file or preview hosting)
+ *   add --no-ads to hide the ad placeholders.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { ENGINES, SECTIONS, PAGES, STATIC } = require('./pages');
+
+const PREVIEW = process.argv.includes('--preview');
+const SHOW_ADS = !process.argv.includes('--no-ads');
+const SITE = { name: 'Free Online Puzzles', domain: 'https://freeonlinepuzzles.co.uk' };
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, PREVIEW ? 'preview' : 'dist');
+const ENGINE_FILES = { sudoku: 'sudoku', wordsearch: 'wordsearch', crossword: 'crossword', jigsaw: 'jigsaw', nonogram: 'nonogram', crowns: 'crowns', binairo: 'binairo', sliding: 'sliding' };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byPath = Object.fromEntries(PAGES.concat(STATIC).map(p => [p.path, p]));
+
+// Links: absolute clean URLs in production, relative index.html links in preview.
+function link(from, to) {
+  if (!PREVIEW) return to;
+  const depth = from.split('/').filter(Boolean).length;
+  return ('../'.repeat(depth) + to.replace(/^\//, '') + 'index.html') || 'index.html';
+}
+function asset(from, file) {
+  if (!PREVIEW) return '/assets/' + file;
+  return '../'.repeat(from.split('/').filter(Boolean).length) + 'assets/' + file;
+}
+const sectionOf = p => '/' + p.split('/').filter(Boolean)[0] + '/';
+const ad = (kind, slot) => SHOW_ADS ? `<div class="ad ad-${kind}" data-ad-slot="${slot}" data-label="Advertisement"></div>` : '';
+
+const ICONS = {
+  sudoku: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4"><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M12 4v24M20 4v24M4 12h24M4 20h24"/></svg>',
+  wordsearch: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><path d="M11 17l3-7 3 7M12 15h4" stroke-width="1.8"/></svg>',
+  crossword: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 12h24v8H4zM12 4h8v24h-8z"/></svg>',
+  jigsaw: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M6 10h6a3 3 0 1 1 6 0h6v6a3 3 0 1 0 0 6v4H6v-6a3 3 0 1 0 0-6z"/></svg>',
+  nonogram: '<svg viewBox="0 0 32 32" width="30" height="30"><g fill="#fff"><rect x="6" y="6" width="6" height="6"/><rect x="20" y="6" width="6" height="6"/><rect x="13" y="13" width="6" height="6"/><rect x="6" y="20" width="6" height="6"/><rect x="13" y="20" width="6" height="6"/><rect x="20" y="20" width="6" height="6"/></g></svg>',
+  crowns: '<svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M5 24l-1-14 7 6 5-9 5 9 7-6-1 14z"/></svg>',
+  binairo: '<svg viewBox="0 0 32 32" width="30" height="30"><circle cx="11" cy="16" r="6" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="2.4" d="M25 10a6 6 0 1 0 0 12 7 7 0 0 1 0-12z"/></svg>',
+  sliding: '<svg viewBox="0 0 32 32" width="30" height="30" fill="#fff"><rect x="5" y="5" width="10" height="10" rx="2"/><rect x="17" y="5" width="10" height="10" rx="2"/><rect x="5" y="17" width="10" height="10" rx="2"/></svg>',
+  hub: '<svg viewBox="0 0 32 32" width="30" height="30" fill="#fff"><circle cx="10" cy="10" r="4"/><circle cx="22" cy="10" r="4"/><circle cx="10" cy="22" r="4"/><circle cx="22" cy="22" r="4"/></svg>'
+};
+const LOGO = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path fill="#ffcc2e" d="M4 9h8a4 4 0 1 1 8 0h8v8a4 4 0 1 0 0 8v5H4v-8a4 4 0 1 0 0-8z"/><path fill="#ff6b4a" d="M4 9h8a4 4 0 1 1 8 0h0v21H4v-8a4 4 0 1 0 0-8z" opacity=".9"/></svg>';
+
+function engineOf(p) { return p.engine || (p.children && byPath[p.children[0]] && byPath[p.children[0]].engine) || 'hub'; }
+function colourOf(p) { const e = ENGINES[engineOf(p)]; return e ? e.colour : '#2443d6'; }
+
+function card(from, p, extra) {
+  const icon = ICONS[engineOf(p)] || ICONS.hub;
+  return `<a class="card" href="${link(from, p.path)}"${p.doneKey ? ` data-done="${p.doneKey}"` : ''}${extra || ''}><span class="ico" style="background:${colourOf(p)}">${icon}</span><h3>${esc(p.h1)}</h3><p>${esc(p.intro.split('. ')[0].replace(/\.$/, ''))}.</p></a>`;
+}
+
+function head(p) {
+  const canonical = SITE.domain + p.path;
+  const crumbs = breadcrumbs(p);
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE.domain + c.path })) }];
+  if (p.path === '/') ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.domain + '/' });
+  if (p.engine) ld.push({ '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h1, url: canonical, applicationCategory: 'GameApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' } });
+  const faq = faqOf(p);
+  if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+${PREVIEW ? '<meta name="claude:search" content="Preview of a free online puzzle website with playable sudoku, word search, crosswords, kriss kross, jigsaws, nonograms, crowns and binairo logic puzzles, plus daily puzzles. Bright cobalt blue and sunflower yellow design with ad space placeholders. Similar to a newspaper puzzle page or puzzle portal.">\n' : ''}<meta name="description" content="${esc(p.description)}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.description)}">
+<meta property="og:url" content="${canonical}">
+<meta name="theme-color" content="#2443d6">
+<link rel="icon" href="${asset(p.path, 'favicon.svg')}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="${asset(p.path, 'css/site.css')}">
+<script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld)}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="${link(p.path, '/')}">${LOGO}<span>Free Online Puzzles</span></a>
+<button class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="Puzzle sections">${SECTIONS.map(s => `<a href="${link(p.path, s.path)}"${s.cls ? ` class="${s.cls}"` : ''}${sectionOf(p.path) === s.path ? ' aria-current="page"' : ''}>${s.label}</a>`).join('')}</nav>
+</div></header>
+`;
+}
+
+function foot(p) {
+  const groups = SECTIONS.filter(s => s.path !== '/daily/').slice(0, 7).map(s => {
+    const kids = PAGES.filter(q => q.path !== s.path && sectionOf(q.path) === s.path).slice(0, 6);
+    return `<div><h4><a href="${link(p.path, s.path)}">${s.label}</a></h4><ul>${kids.map(q => `<li><a href="${link(p.path, q.path)}">${esc(q.h1)}</a></li>`).join('')}</ul></div>`;
+  }).join('');
+  const scripts = p.engine ? `<script src="${asset(p.path, 'js/core.js')}"></script>\n<script src="${asset(p.path, 'js/' + ENGINE_FILES[p.engine] + '.js')}"></script>` : `<script src="${asset(p.path, 'js/core.js')}"></script>`;
+  return `<footer class="foot"><div class="wrap">
+<div class="cols">${groups}</div>
+<div class="legal">© ${new Date().getFullYear()} freeonlinepuzzles.co.uk · <a href="${link(p.path, '/daily/')}">Daily puzzles</a> · <a href="${link(p.path, '/about/')}">About</a> · <a href="${link(p.path, '/privacy/')}">Privacy and cookies</a></div>
+</div></footer>
+${scripts}
+</body>
+</html>
+`;
+}
+
+function breadcrumbs(p) {
+  const out = [{ name: 'Home', path: '/' }];
+  if (p.path === '/') return out;
+  const sec = byPath[sectionOf(p.path)];
+  if (sec && sec.path !== p.path) out.push({ name: sec.h1, path: sec.path });
+  out.push({ name: p.h1, path: p.path });
+  return out;
+}
+function crumbsHtml(p) {
+  const c = breadcrumbs(p);
+  return `<nav class="crumbs wrap" aria-label="Breadcrumb">${c.map((x, i) => i < c.length - 1 ? `<a href="${link(p.path, x.path)}">${esc(x.name)}</a> › ` : `<span aria-current="page">${esc(x.name)}</span>`).join('')}</nav>`;
+}
+function faqOf(p) { return p.faq || (p.engine && ENGINES[p.engine].faq) || []; }
+
+function puzzlePage(p) {
+  const E = ENGINES[p.engine];
+  const sec = sectionOf(p.path);
+  const siblings = PAGES.filter(q => q.path !== p.path && sectionOf(q.path) === sec && q.engine);
+  const related = siblings.length ? siblings : PAGES.filter(q => q.engine === p.engine && q.path !== p.path);
+  const elsewhere = PAGES.filter(q => q.hub && q.path !== sec && q.path !== p.path).slice(0, 8);
+  const guide = p.guide ? `<section class="band soft"><div class="wrap"><h2>How to solve sudoku, step by step</h2><div class="grid">${p.guide.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div></div></section>` : '';
+  return head(p) + `<main>
+${crumbsHtml(p)}
+<div class="wrap page-head"><h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p></div>
+<div class="wrap">${ad('leader', 'top-leaderboard')}</div>
+<div class="wrap play">
+<section class="game" data-puzzle="${p.engine}" data-opts='${esc(JSON.stringify(p.opts || {}))}' tabindex="-1" aria-label="${esc(p.h1)} game">
+<p class="loading">Loading puzzle…</p><noscript>This puzzle needs JavaScript switched on.</noscript>
+</section>
+<aside>${ad('rect', 'sidebar-top')}
+<div class="side-box"><h3>More ${esc(sec === '/daily/' ? 'daily puzzles' : (byPath[sec] ? byPath[sec].h1.replace(/^Free /, '').toLowerCase() : E.name.toLowerCase()))}</h3><ul>${related.slice(0, 8).map(q => `<li><a href="${link(p.path, q.path)}">${esc(q.h1)}</a></li>`).join('')}</ul></div>
+${ad('tall', 'sidebar-sticky')}</aside>
+</div>
+${guide}
+<section class="content wrap">
+${ad('leader', 'below-puzzle')}
+<div class="cols">
+<div><h2>How to play ${esc(p.h1.replace(/^Free /, '').replace(/ online$/, '').toLowerCase())}</h2><ol>${E.howto.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
+<div><h2>Tips</h2><ul>${E.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
+</div>
+<h2>Questions</h2>
+${faqOf(p).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<h2 style="margin-top:28px">Try another puzzle</h2>
+<div class="chips">${elsewhere.map(q => `<a href="${link(p.path, q.path)}">${esc(q.h1)}</a>`).join('')}</div>
+</section>
+</main>
+` + foot(p);
+}
+
+function hubPage(p) {
+  const kids = p.children.map(c => byPath[c]).filter(Boolean);
+  const dateLine = p.daily ? `<p class="muted"><strong data-today></strong></p>` : '';
+  return head(p) + `<main>
+${crumbsHtml(p)}
+<div class="wrap page-head"><h1>${esc(p.h1)}</h1>${dateLine}<p>${esc(p.intro)}</p></div>
+<div class="wrap">${ad('leader', 'top-leaderboard')}</div>
+<section class="band"><div class="wrap"><div class="grid${p.daily ? ' daily-row' : ''}">${kids.map(k => card(p.path, k, ` style="--c:${colourOf(k)}"`)).join('')}</div></div></section>
+<div class="wrap">${ad('leader', 'below-grid')}</div>
+</main>
+` + foot(p);
+}
+
+function staticPage(p) {
+  return head(p) + `<main>${crumbsHtml(p)}<div class="wrap page-head"><h1>${esc(p.h1)}</h1></div><section class="content wrap">${p.body}</section></main>\n` + foot(p);
+}
+
+const HERO_ART = `<svg class="hero-art" viewBox="0 0 480 400" role="img" aria-label="A sudoku grid, a jigsaw piece and crossword squares">
+<g transform="rotate(-6 170 180)"><rect x="40" y="40" width="260" height="260" rx="16" fill="#fff"/>
+${[...Array(9)].map((_, i) => [...Array(9)].map((_, j) => { const v = [5, 3, 0, 0, 7, 0, 0, 0, 0, 6, 0, 0, 1, 9, 5, 0, 0, 0, 0, 9, 8, 0, 0, 0, 0, 6, 0, 8, 0, 0, 0, 6, 0, 0, 0, 3, 4, 0, 0, 8, 0, 3, 0, 0, 1, 7, 0, 0, 0, 2, 0, 0, 0, 6, 0, 6, 0, 0, 0, 0, 2, 8, 0, 0, 0, 0, 4, 1, 9, 0, 0, 5, 0, 0, 0, 0, 8, 0, 0, 7, 9][i * 9 + j]; return v ? `<text x="${58 + j * 27.5}" y="${66 + i * 27.5}" font-family="Nunito,sans-serif" font-weight="800" font-size="17" fill="#141a33" text-anchor="middle">${v}</text>` : ''; }).join('')).join('')}
+${[1, 2, 3, 4, 5, 6, 7, 8].map(k => `<path d="M${44 + k * 28.4} 44v252M44 ${44 + k * 28.4}h252" stroke="#141a33" stroke-width="${k % 3 === 0 ? 3 : 1}" opacity="${k % 3 === 0 ? 1 : .25}"/>`).join('')}
+<rect x="44" y="44" width="252" height="252" fill="none" stroke="#141a33" stroke-width="3"/>
+<rect x="130" y="130" width="28" height="28" fill="#ffcc2e" opacity=".8"/></g>
+<g transform="translate(270 170) rotate(12)"><path d="M10 40h50a22 22 0 1 1 44 0h50v50a22 22 0 1 0 0 44v50H10v-50a22 22 0 1 1 0-44z" fill="#ffcc2e" stroke="#141a33" stroke-width="4"/><text x="82" y="140" font-family="Fredoka,sans-serif" font-size="44" fill="#141a33" text-anchor="middle">?</text></g>
+<g transform="translate(300 20)">${['P', 'U', 'Z', 'Z', 'L', 'E'].map((c, i) => `<rect x="${i * 28}" y="0" width="26" height="26" rx="4" fill="#fff" stroke="#141a33" stroke-width="2"/><text x="${i * 28 + 13}" y="19" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#ff6b4a" text-anchor="middle">${c}</text>`).join('')}
+${['L', 'O', 'G', 'I', 'C'].map((c, i) => i === 0 ? '' : `<rect x="112" y="${i * 28}" width="26" height="26" rx="4" fill="#fff" stroke="#141a33" stroke-width="2"/><text x="125" y="${i * 28 + 19}" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#2443d6" text-anchor="middle">${c}</text>`).join('')}</g>
+<circle cx="70" cy="350" r="18" fill="#ff6b4a"/><circle cx="430" cy="380" r="10" fill="#fff" opacity=".5"/>
+</svg>`;
+
+function homePage() {
+  const p = { path: '/', title: 'Free Online Puzzles: Sudoku, Crosswords, Word Search and Jigsaws', description: 'Free online puzzles for everyone: sudoku, crosswords, word searches, jigsaws and logic puzzles, plus new daily puzzles. No sign-up, play on any device.', h1: 'Free online puzzles', intro: '' };
+  const daily = byPath['/daily/'].children.map(c => byPath[c]);
+  const hubs = SECTIONS.filter(s => s.path !== '/daily/').map(s => byPath[s.path]);
+  const popular = ['/word-search/christmas/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
+  const faq = [['Are the puzzles really free?', 'Yes. Every puzzle is free with no sign-up and no download. The site is paid for by advertising.'],
+    ['Do I need to download anything?', 'No. Puzzles run in your web browser on phones, tablets and computers.'],
+    ['Is there a new puzzle every day?', 'Yes. The daily puzzles page has a new sudoku, crossword, word search, jigsaw and crowns puzzle every day, the same for everyone.'],
+    ['Are the puzzles suitable for children?', 'Yes. The kids section has 4×4 sudoku, phonics, KS1 and KS2 word searches and easy jigsaws.']];
+  p.faq = faq;
+  return head(p) + `<main>
+<section class="hero"><div class="wrap">
+<div><h1>Free online puzzles, ready when you are</h1>
+<p>Sudoku, crosswords, word searches, jigsaws and clever logic puzzles. No sign-up, no downloads, and a fresh puzzle every time you press play.</p>
+<a class="cta" href="${link('/', '/daily/')}">Play today's puzzles</a><a class="cta ghost" href="${link('/', '/sudoku/')}">Start with sudoku</a></div>
+${HERO_ART}
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Today's daily puzzles</h2><p class="muted" data-today></p>
+<div class="grid daily-row">${daily.map(d => card('/', d, ` style="--c:${colourOf(d)}"`)).join('')}</div>
+</div></section>
+<div class="wrap">${ad('leader', 'home-mid')}</div>
+<section class="band soft"><div class="wrap">
+<h2>Choose a puzzle</h2>
+<div class="grid">${hubs.map(hb => card('/', hb)).join('')}</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Popular right now</h2>
+<div class="chips">${popular.map(q => `<a href="${link('/', q.path)}">${esc(q.h1)}</a>`).join('')}</div>
+</div></section>
+<section class="band sun"><div class="wrap">
+<h2>Why play here?</h2>
+<div class="grid">
+<div><h3>Unlimited puzzles</h3><p>Every sudoku, crossword, word search and logic puzzle is generated fresh, so you never run out.</p></div>
+<div><h3>Made for every screen</h3><p>Big touch-friendly controls on phones, keyboard shortcuts on computers.</p></div>
+<div><h3>Large print and kids' puzzles</h3><p>Large print pages for easier reading and simple puzzles for young solvers.</p></div>
+<div><h3>Same daily puzzle for everyone</h3><p>Race your friends on today's puzzles, then come back tomorrow for the next set.</p></div>
+</div></div></section>
+<section class="content wrap">
+<h2>Questions</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+</section>
+</main>
+` + foot(p);
+}
+
+function notFound() {
+  const p = { path: '/404/', title: 'Page not found | Free Online Puzzles', description: 'Page not found.', h1: 'This page has gone missing', intro: '' };
+  return head(p).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"') + `<main><div class="wrap page-head" style="padding:40px 18px"><h1>This page has gone missing</h1><p>Like the last piece of a jigsaw. Try one of these instead:</p><div class="chips">${SECTIONS.map(s => `<a href="${link(p.path, s.path)}">${s.label}</a>`).join('')}</div></div></main>\n` + foot(p);
+}
+
+// ---------- Write everything ----------
+function write(rel, html) {
+  const file = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html);
+}
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(path.join(__dirname, 'assets'), path.join(OUT, 'assets'), { recursive: true });
+write('index.html', homePage());
+for (const p of PAGES) write(p.path.slice(1) + 'index.html', p.children ? hubPage(p) : puzzlePage(p));
+for (const p of STATIC) write(p.path.slice(1) + 'index.html', staticPage(p));
+write('404.html', notFound());
+const today = new Date().toISOString().slice(0, 10);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/'].concat(PAGES.map(p => p.path), STATIC.map(p => p.path)).map(u => `  <url><loc>${SITE.domain}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
+console.log(`Built ${PAGES.length + STATIC.length + 1} pages into ${path.relative(ROOT, OUT)}/`);
