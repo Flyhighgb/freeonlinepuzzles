@@ -97,6 +97,30 @@ const ENGINES = {
       ['What is the difference between turn 1 and turn 3?', 'Turn 1 deals one card at a time from the stock and is the easier game. Turn 3 deals three at a time and only the top one can be played, which makes it much harder.'],
       ['Does it save my game?', 'Yes. Your game, stats and winning streak are saved in your own browser, so you can close the page and carry on later.']]
   },
+  freecell: {
+    name: 'FreeCell', colour: '#1d6343',
+    howto: ['All 52 cards are dealt face up into eight columns. Build four piles on the foundations, one per suit, from Ace up to King.', 'On the columns, stack cards downwards in alternating colours, such as a red 9 on a black 10.', 'The four free cells at the top left each hold one card while you rearrange.', 'You can move a run of cards at once if you have enough free cells and empty columns to do it one card at a time.', 'Drag cards, or tap a card to send it to the best place. Cards that are no longer needed go home on their own.'],
+    tips: ['Free the Aces and Twos early.', 'Free cells are precious: try to empty them again quickly.', 'An empty column is worth more than a free cell, because it doubles the size of run you can move.', 'Plan a few moves ahead before filling the last free cell.'],
+    faq: [['Can every FreeCell game be won?', 'Almost. Very nearly every deal can be solved with careful play, so if you get stuck, undo a few moves and try another route.'],
+      ['How many cards can I move at once?', 'One more than the number of empty free cells, doubled for each empty column. The game works this out for you.'],
+      ['Does it save my game?', 'Yes. Your game and stats are saved in your own browser, so you can come back later.']]
+  },
+  spider: {
+    name: 'Spider solitaire', colour: '#1d6343',
+    howto: ['Spider is played with two packs. Build runs from King down to Ace in the same suit; each finished run leaves the table.', 'You can put any card on a card one higher, whatever the suit, but only a run all in one suit can be moved together.', 'Any card or run can go into an empty column.', 'When you are stuck, tap the stock to deal one more card onto every column. Every column needs at least one card first.', 'Clear all eight runs to win. Choose 1, 2 or 4 suits to set the difficulty.'],
+    tips: ['Start with 1 suit while you learn; 4 suits is a real challenge.', 'Build in the same suit whenever you can. Mixed-suit stacks are hard to move later.', 'Empty columns are your most powerful tool, so use them to sort cards rather than to park a King.', 'Turn over face-down cards before dealing from the stock.'],
+    faq: [['How many suits should I play with?', 'One suit is relaxing and usually winnable. Two suits is a good challenge. Four suits is for experts.'],
+      ['How is the score worked out?', 'You start with 500 points, lose one point for each move and gain 100 for every finished run.'],
+      ['Can I undo?', 'Yes, as many times as you like, including dealing from the stock.']]
+  },
+  mahjong: {
+    name: 'Mahjong solitaire', colour: '#1d6343',
+    howto: ['Clear the board by matching pairs of identical tiles.', 'A tile can only be picked if nothing sits on top of it and its left or right side is open.', 'Any flower matches any other flower, and any season matches any other season.', 'Tap one tile, then its partner. Matched tiles are removed.', 'Stuck? Press Hint to see a pair, or Shuffle to mix the tiles that are left.'],
+    tips: ['Work from the top of the pile and from the ends of long rows.', 'When three or four of the same tile are free, think about which pair to take first.', 'Clear tiles that are blocking several others early.', 'Every board can be cleared, so if you get stuck, undo a few moves and try a different pair.'],
+    faq: [['Is this the mahjong played with four players?', 'No. This is mahjong solitaire, a one-player matching game played with the same tiles.'],
+      ['Can every board be cleared?', 'Yes. Each board is built from a solution, so there is always a way to clear it.'],
+      ['Does it work on phones?', 'Yes. On narrow screens the tiles are laid out in a taller shape so they stay large enough to tap.']]
+  },
   sliding: {
     name: 'Sliding puzzle', colour: '#2443d6',
     howto: ['Slide the tiles into order from 1 in the top left.', 'Tap a tile next to the gap to slide it. Tap further along the same row or column to slide several.', 'Arrow keys also work.', 'Tiles in the right place turn orange.'],
@@ -112,7 +136,7 @@ const SECTIONS = [
   { path: '/word-search/', label: 'Word search' },
   { path: '/crosswords/', label: 'Crosswords' },
   { path: '/jigsaw-puzzles/', label: 'Jigsaws' },
-  { path: '/solitaire/', label: 'Solitaire' },
+  { path: '/games/', label: 'Games', also: ['/solitaire/'] },
   { path: '/logic-puzzles/', label: 'Logic puzzles' },
   { path: '/quiz/', label: 'Quizzes' },
   { path: '/printable/', label: 'Printable' },
@@ -262,6 +286,22 @@ const PAGES = [
   P('/solitaire/turn-3/', 'solitaire', { draw: 3 }, 'Solitaire Turn 3: Free Klondike Draw Three Online | Free Online Puzzles',
     'Play Klondike solitaire turn 3 (draw three) free online. The classic harder way to play patience, with undo, hints and winnable deals.',
     'Solitaire turn 3', 'The traditional, harder way to play: three cards come off the stock at a time, and only the top one can be played.', { keyword: 'solitaire turn 3' }),
+
+  P('/solitaire/spider/', 'spider', { suits: 1 }, 'Spider Solitaire Free Online: 1, 2 or 4 Suits | Free Online Puzzles',
+    'Play spider solitaire free online with 1, 2 or 4 suits. Drag or tap to move, unlimited undo and hints. No download, no sign-up.',
+    'Spider solitaire', 'Two packs, ten columns and eight runs to build from King down to Ace. Start with one suit, then try two or four when you are ready.', { keyword: 'spider solitaire free' }),
+  P('/solitaire/freecell/', 'freecell', {}, 'FreeCell Solitaire Free Online | Free Online Puzzles',
+    'Play FreeCell solitaire free online. All cards face up, four free cells, unlimited undo and hints. Nearly every deal can be won.',
+    'FreeCell', 'Every card is face up from the start, so it is all about planning. Use the four free cells to shuffle cards around and build each suit home.', { keyword: 'freecell solitaire' }),
+
+  // ---------- Games ----------
+  P('/games/', null, null, 'Free Online Games: Solitaire, Mahjong and Card Games | Free Online Puzzles',
+    'Free online games to play in your browser: solitaire, spider solitaire, FreeCell and mahjong. No download, no sign-up.',
+    'Free online games', 'Classic card and tile games to play in your browser, on any device. No downloads, no sign-up, and your game is saved if you need to stop.',
+    { hub: true, keyword: 'free online games', children: ['/solitaire/', '/solitaire/spider/', '/solitaire/freecell/', '/games/mahjong/', '/solitaire/turn-3/', '/daily/solitaire/'] }),
+  P('/games/mahjong/', 'mahjong', {}, 'Mahjong Solitaire Free Online | Free Online Puzzles',
+    'Play mahjong solitaire free online. Match pairs of free tiles to clear the board. Every board can be cleared. Hints, undo and shuffle.',
+    'Mahjong solitaire', 'Match pairs of identical tiles to clear the board. A tile is free when nothing is on top of it and one side is open. Every board can be cleared.', { keyword: 'mahjong solitaire free' }),
 
   // ---------- Logic puzzles ----------
   P('/logic-puzzles/', null, null, 'Free Logic Puzzles Online | Free Online Puzzles',

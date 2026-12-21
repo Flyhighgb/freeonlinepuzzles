@@ -160,7 +160,7 @@
     return `<div class="pc-f"><span class="pc-i">${idx}</span><span class="pc-i pc-i2">${idx}</span><div class="pc-c">${mid}</div>${use(s, 'pc-big')}</div>`;
   }
 
-  FOP.solitaire = { deal, solve };
+  FOP.solitaire = { deal, solve, face, SUIT_SVG, RANK_NAME, SUIT_NAME };
 
   FOP.register('solitaire', function (root, opts) {
     const daily = !!opts.daily;

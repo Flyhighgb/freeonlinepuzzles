@@ -17,9 +17,9 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, PREVIEW ? 'preview' : 'dist');
 // Scripts each engine needs, in load order.
 const ENGINE_FILES = { sudoku: ['sudoku'], wordsearch: ['wordsearch'], crossword: ['crossword'], jigsaw: ['jigsaw'], nonogram: ['nonogram'], crowns: ['crowns'], binairo: ['binairo'], sliding: ['sliding'],
-  quiz: ['quiz'], codeword: ['crossword', 'codeword'], printsheet: ['sudoku', 'wordsearch', 'crossword', 'printsheet'], solitaire: ['solitaire'] };
+  quiz: ['quiz'], codeword: ['crossword', 'codeword'], printsheet: ['sudoku', 'wordsearch', 'crossword', 'printsheet'], solitaire: ['solitaire'], freecell: ['solitaire', 'patience'], spider: ['solitaire', 'patience'], mahjong: ['solitaire', 'mahjong'] };
 // Extra stylesheets an engine needs, loaded only on its pages.
-const ENGINE_CSS = { solitaire: ['solitaire'] };
+const ENGINE_CSS = { solitaire: ['solitaire'], freecell: ['solitaire'], spider: ['solitaire'], mahjong: ['solitaire', 'mahjong'] };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byPath = Object.fromEntries(PAGES.concat(STATIC).map(p => [p.path, p]));
@@ -57,6 +57,9 @@ const ICONS = {
   codeword: '<svg viewBox="0 0 32 32" width="30" height="30"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="17" y="4" width="11" height="11" rx="2"/><rect x="4" y="17" width="11" height="11" rx="2"/></g><text x="7" y="13" font-size="8" font-weight="800" fill="currentColor" font-family="sans-serif">12</text><text x="20" y="13" font-size="8" font-weight="800" fill="currentColor" font-family="sans-serif">7</text><text x="8" y="26" font-size="9" font-weight="800" fill="currentColor" font-family="sans-serif">A</text></svg>',
   printsheet: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M9 12V4h14v8M9 23H5V12h22v11h-4"/><rect x="9" y="19" width="14" height="9"/></svg>',
   solitaire: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="14" height="20" rx="2" transform="rotate(-10 11 17)"/><rect x="14" y="5" width="14" height="20" rx="2"/><path fill="currentColor" stroke="none" d="M21 10c1.6 2.2 4 3.4 4 5.6a2 2 0 0 1-3.4 1.4l.6 2.4h-2.4l.6-2.4A2 2 0 0 1 17 15.6c0-2.2 2.4-3.4 4-5.6z"/></svg>',
+  freecell: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="10" rx="1"/><rect x="12.5" y="4" width="7" height="10" rx="1"/><rect x="22" y="4" width="7" height="10" rx="1"/><rect x="7" y="17" width="8" height="11" rx="1" fill="currentColor"/><rect x="17" y="17" width="8" height="11" rx="1"/></svg>',
+  spider: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="13" r="3.5" fill="currentColor"/><ellipse cx="16" cy="20.5" rx="4.5" ry="5.5" fill="currentColor"/><path d="M12 17 5 12M12 20H4M12 23l-6 5M20 17l7-5M20 20h8M20 23l6 5M14 10l-2-5M18 10l2-5"/></svg>',
+  mahjong: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="4" width="15" height="20" rx="2"/><path d="M10 27h13a2 2 0 0 0 2-2V8"/><circle cx="14.5" cy="10" r="2" fill="currentColor"/><circle cx="14.5" cy="18" r="2" fill="currentColor"/><path d="M11 14h7"/></svg>',
   hub: '<svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor"><circle cx="10" cy="10" r="4"/><circle cx="22" cy="10" r="4"/><circle cx="10" cy="22" r="4"/><circle cx="22" cy="22" r="4"/></svg>'
 };
 const LOGO = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 10.5h27M1.5 19.5h27M10.5 1.5v27M19.5 1.5v27" stroke="currentColor" stroke-width="1"/><rect x="10.5" y="10.5" width="9" height="9" fill="currentColor"/><rect x="19.5" y="1.5" width="9" height="9" fill="currentColor"/><rect x="1.5" y="19.5" width="9" height="9" fill="currentColor"/></svg>';
@@ -100,14 +103,14 @@ ${PREVIEW ? '<meta name="claude:search" content="Preview of a free online puzzle
 <header class="top"><div class="wrap">
 <a class="logo" href="${link(p.path, '/')}">${LOGO}<span>Free Online Puzzles</span></a>
 <button class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav class="nav" id="nav" aria-label="Puzzle sections">${SECTIONS.map(s => `<a href="${link(p.path, s.path)}"${s.cls ? ` class="${s.cls}"` : ''}${sectionOf(p.path) === s.path ? ' aria-current="page"' : ''}>${s.label}</a>`).join('')}</nav>
+<nav class="nav" id="nav" aria-label="Puzzle sections">${SECTIONS.map(s => `<a href="${link(p.path, s.path)}"${s.cls ? ` class="${s.cls}"` : ''}${[s.path].concat(s.also || []).includes(sectionOf(p.path)) ? ' aria-current="page"' : ''}>${s.label}</a>`).join('')}</nav>
 </div></header>
 `;
 }
 
 function foot(p) {
   const groups = SECTIONS.filter(s => s.path !== '/daily/').map(s => {
-    const kids = PAGES.filter(q => q.path !== s.path && sectionOf(q.path) === s.path).slice(0, 6);
+    const kids = PAGES.filter(q => q.path !== s.path && [s.path].concat(s.also || []).includes(sectionOf(q.path))).slice(0, 6);
     return `<div><h4><a href="${link(p.path, s.path)}">${s.label}</a></h4><ul>${kids.map(q => `<li><a href="${link(p.path, q.path)}">${esc(nameOf(q))}</a></li>`).join('')}</ul></div>`;
   }).join('');
   const scripts = ['core'].concat(p.engine ? ENGINE_FILES[p.engine] : []).map(f => `<script src="${asset(p.path, 'js/' + f + '.js')}"></script>`).join('\n');
@@ -215,7 +218,7 @@ function homePage() {
   const p = { path: '/', title: 'Free Online Puzzles: Sudoku, Crosswords, Word Search and Jigsaws', description: 'Free online puzzles for everyone: sudoku, crosswords, word searches, jigsaws and logic puzzles, plus new daily puzzles. No sign-up, play on any device.', h1: 'Free online puzzles', intro: '' };
   const daily = byPath['/daily/'].children.map(c => byPath[c]);
   const hubs = SECTIONS.filter(s => s.path !== '/daily/').map(s => byPath[s.path]);
-  const popular = ['/solitaire/', '/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
+  const popular = ['/solitaire/', '/solitaire/spider/', '/games/mahjong/', '/solitaire/freecell/', '/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
   const faq = [['Are the puzzles really free?', 'Yes. Every puzzle is free, with no sign-up and nothing to download. There are no adverts yet either; if that changes they will be kept well away from the puzzles.'],
     ['Do I need to download anything?', 'No. Puzzles run in your web browser on phones, tablets and computers.'],
     ['Is there a new puzzle every day?', 'Yes. The daily puzzles page has a new sudoku, crossword, word search, jigsaw, crowns puzzle and solitaire deal every day, the same for everyone.'],
