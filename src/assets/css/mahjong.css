@@ -1,0 +1,26 @@
+/* Mahjong solitaire tiles. Loaded only on mahjong pages. Sizes are in em:
+   the board's font-size is set to one tile width by mahjong.js. */
+.mj { position: relative; isolation: isolate; width: 100%; min-height: 300px; overflow: hidden; outline: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  border-radius: var(--r, 4px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 85% at 50% 10%, #3b6450 0%, #2d4f3e 50%, #213c2f 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.4), inset 0 6px 40px rgba(0,0,0,.28); }
+.mj:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.mj-t { position: absolute; left: 0; top: 0; width: 1em; height: 1.3em; padding: 0; margin: 0; border: 0; border-radius: .09em; cursor: pointer; font: inherit; color: inherit;
+  background: linear-gradient(160deg, #fffdf6 0%, #f4eddc 100%);
+  box-shadow: inset 0 0 0 .012em rgba(0,0,0,.18), .045em .05em 0 #e2d6b8, .085em .095em 0 #2f6b4c, .1em .12em .08em rgba(0,0,0,.35);
+  transition: opacity .18s, filter .15s, background .15s; }
+.mj-t svg { position: absolute; left: 7%; top: 6%; width: 86%; height: 88%; display: block; pointer-events: none; }
+.mj-t.locked { filter: brightness(.88) saturate(.85); cursor: default; }
+.mj-t.sel { background: linear-gradient(160deg, #fbe7a6 0%, #f1d27a 100%); box-shadow: inset 0 0 0 .03em #b8862a, .045em .05em 0 #e2c98a, .085em .095em 0 #2f6b4c, .1em .12em .08em rgba(0,0,0,.35); }
+.mj-t.hint { animation: mj-hint .9s ease-in-out 2; }
+@keyframes mj-hint { 50% { background: #f6dc8a; } }
+.mj-t.pop { opacity: 0; }
+.mj-t.gone { display: none; }
+.mj-t.nope { animation: mj-nope .3s; }
+@keyframes mj-nope { 25% { translate: -.05em 0; } 75% { translate: .05em 0; } }
+.mj-t:focus-visible { outline: .04em solid var(--sun, #e9b949); outline-offset: .02em; }
+.mj.dealing .mj-t { animation: mj-in .5s ease-out both; }
+@keyframes mj-in { from { opacity: 0; translate: 0 -.3em; } }
+@media (prefers-reduced-motion: reduce) { .mj-t { transition: none; } .mj.dealing .mj-t { animation: none; } }
