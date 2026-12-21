@@ -64,6 +64,7 @@
       start() { if (!running) { running = true; id = setInterval(tick, 1000); } },
       stop() { running = false; clearInterval(id); },
       reset() { api.stop(); secs = 0; draw(); },
+      set(v) { secs = v; draw(); },
       get secs() { return secs; }
     };
     document.addEventListener('visibilitychange', () => {
