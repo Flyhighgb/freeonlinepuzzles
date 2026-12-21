@@ -131,29 +131,33 @@
     '<path d="M50 2c10 18 24 34 40 48-16 14-30 30-40 48-10-18-24-34-40-48C26 36 40 20 50 2z"/>',
     '<circle cx="50" cy="28" r="20"/><circle cx="27" cy="58" r="20"/><circle cx="73" cy="58" r="20"/><circle cx="50" cy="52" r="12"/><path d="M47 56c-1 20-5 32-13 40h32c-8-8-12-20-13-40z"/>'
   ];
+  // Court-card emblems, 100 x 70. Drawn in gold with a fine outline.
   const EMBLEM = {
-    11: 'M50 6l10 27 29 1-23 18 8 28-24-16-24 16 8-28-23-18 29-1z',
-    12: 'M12 80 8 36q22 26 26-6 12 28 16-14 4 42 16 14 4 32 26 6l-4 44z',
-    13: 'M10 80 6 30l24 22L50 14l20 38 24-22-4 50z'
+    11: '<path d="M26 8h48v24c0 17-11 28-24 34C37 60 26 49 26 32z"/><path d="M26 30l24 14 24-14v9L50 53 26 39z" class="em-d"/><circle cx="50" cy="22" r="5" class="em-d"/>',
+    12: '<path d="M20 58 15 26q11 16 19-4 7 20 16-10 9 30 16 10 8 20 19 4l-5 32z"/><rect x="19" y="56" width="62" height="9" rx="1"/><g class="em-d"><circle cx="15" cy="23" r="4"/><circle cx="34" cy="19" r="4"/><circle cx="50" cy="9" r="5"/><circle cx="66" cy="19" r="4"/><circle cx="85" cy="23" r="4"/><circle cx="50" cy="60.5" r="2.6"/><circle cx="34" cy="60.5" r="2"/><circle cx="66" cy="60.5" r="2"/></g>',
+    13: '<path d="M16 56 10 22l20 16 20-28 20 28 20-16-6 34z"/><rect x="15" y="54" width="70" height="11" rx="1"/><g class="em-d"><circle cx="10" cy="19" r="4.5"/><circle cx="50" cy="7" r="5.5"/><circle cx="90" cy="19" r="4.5"/><circle cx="50" cy="59.5" r="3.2"/><circle cx="31" cy="59.5" r="2.4"/><circle cx="69" cy="59.5" r="2.4"/></g>'
   };
+  // Pip positions in the face area between the corner indices (x, y in %).
   const PIPS = {
-    2: [[50, 6], [50, 94]], 3: [[50, 6], [50, 50], [50, 94]],
-    4: [[24, 6], [76, 6], [24, 94], [76, 94]]
+    2: [[50, 4], [50, 96]], 3: [[50, 4], [50, 50], [50, 96]],
+    4: [[22, 4], [78, 4], [22, 96], [78, 96]]
   };
   PIPS[5] = PIPS[4].concat([[50, 50]]);
-  PIPS[6] = PIPS[4].concat([[24, 50], [76, 50]]);
-  PIPS[7] = PIPS[6].concat([[50, 28]]);
-  PIPS[8] = PIPS[6].concat([[50, 28], [50, 72]]);
-  PIPS[9] = [[24, 6], [76, 6], [24, 35], [76, 35], [24, 65], [76, 65], [24, 94], [76, 94], [50, 50]];
+  PIPS[6] = PIPS[4].concat([[22, 50], [78, 50]]);
+  PIPS[7] = PIPS[6].concat([[50, 27]]);
+  PIPS[8] = PIPS[6].concat([[50, 27], [50, 73]]);
+  PIPS[9] = [[22, 4], [78, 4], [22, 35], [78, 35], [22, 65], [78, 65], [22, 96], [78, 96], [50, 50]];
   PIPS[10] = PIPS[9].slice(0, 8).concat([[50, 20], [50, 80]]);
   const use = (s, cls, style) => `<svg class="${cls}" viewBox="0 0 100 100"${style ? ` style="${style}"` : ''} aria-hidden="true"><use href="#sol-s${s}"/></svg>`;
   function face(c) {
-    const s = suitOf(c), r = rankOf(c);
+    const s = suitOf(c), r = rankOf(c), idx = `<b>${RANK[r - 1]}</b>${use(s, 'pc-is')}`;
     let mid;
-    if (r === 1) mid = use(s, 'pc-ace');
-    else if (r > 10) mid = `<div class="pc-court"><svg class="pc-em" viewBox="0 0 100 100" aria-hidden="true"><path d="${EMBLEM[r]}"/></svg><b>${RANK[r - 1]}</b>${use(s, 'pc-cs')}</div>`;
-    else mid = PIPS[r].map(([x, y]) => use(s, 'pip', `left:${x}%;top:${y}%${y > 50 ? ';transform:translate(-50%,-50%) rotate(180deg)' : ''}`)).join('');
-    return `<div class="pc-f"><span class="pc-r">${RANK[r - 1]}</span>${use(s, 'pc-s')}<div class="pc-c">${mid}</div>${use(s, 'pc-big')}</div>`;
+    if (r === 1) mid = use(s, 'pc-ace' + (s === 0 ? ' pc-ace0' : ''));
+    else if (r > 10) {
+      const half = `<div class="pc-half"><svg class="pc-em" viewBox="0 0 100 70" aria-hidden="true">${EMBLEM[r]}</svg>${use(s, 'pc-cs')}</div>`;
+      mid = `<div class="pc-court">${half}${half.replace('pc-half', 'pc-half pc-flip')}</div>`;
+    } else mid = PIPS[r].map(([x, y]) => use(s, 'pip', `left:${x}%;top:${y}%${y > 50 ? ';transform:translate(-50%,-50%) rotate(180deg)' : ''}`)).join('');
+    return `<div class="pc-f"><span class="pc-i">${idx}</span><span class="pc-i pc-i2">${idx}</span><div class="pc-c">${mid}</div>${use(s, 'pc-big')}</div>`;
   }
 
   FOP.solitaire = { deal, solve };
@@ -169,28 +173,41 @@
     const statsKey = () => 'sol:stats:' + (daily ? 'daily' : drawN);
 
     // ----- Controls -----
-    const clock = h('span', { class: 'clock' });
+    const ICON = {
+      new: '<path d="M4 4h10l6 6v10H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v8M8 13h8" stroke="currentColor" stroke-width="2"/>',
+      undo: '<path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h11a5 5 0 0 1 0 10h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      hint: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+    };
+    const btn = (cls, icon, label, fn, key) => {
+      const b = h('button', { class: 'btn sol-btn ' + cls, onclick: fn, title: key ? label + ' (' + key + ')' : label });
+      b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${ICON[icon]}</svg><span>${label}</span>`;
+      return b;
+    };
+    const stat = label => { const v = h('b'); return [v, h('span', { class: 'sol-stat' }, [h('small', { text: label }), v])]; };
+    const [clock, clockBox] = stat('Time');
     const t = timer(clock);
-    const movesEl = h('span', { class: 'muted' });
-    const scoreEl = h('span', { class: 'muted' });
+    const [movesEl, movesBox] = stat('Moves');
+    const [scoreEl, scoreBox] = stat('Score');
     const status = h('p', { class: 'sol-status', 'aria-live': 'polite' });
-    const statsEl = h('p', { class: 'sol-stats muted' });
+    const statsEl = h('p', { class: 'sol-stats' });
     const board = h('div', { class: 'sol', tabindex: '0', 'aria-label': 'Solitaire table. Keys: D or Space to turn the stock, Z to undo, H for a hint.' });
-    const newBtn = h('button', { class: 'btn primary', text: daily ? 'Restart' : 'New game', onclick: () => newGame(daily ? opts.seed : undefined) });
-    const undoBtn = h('button', { class: 'btn', text: 'Undo', onclick: () => undo() });
-    const hintBtn = h('button', { class: 'btn', text: 'Hint', onclick: () => hint() });
-    const controls = [newBtn, undoBtn, hintBtn];
+    const newBtn = btn('primary', 'new', daily ? 'Restart' : 'New game', () => newGame(daily ? opts.seed : undefined));
+    const undoBtn = btn('', 'undo', 'Undo', () => undo(), 'Z');
+    const hintBtn = btn('', 'hint', 'Hint', () => hint(), 'H');
+    const options = [];
     if (!daily) {
       const drawSel = h('select', { class: 'sel', 'aria-label': 'Cards to turn' });
       [[1, 'Turn 1 card'], [3, 'Turn 3 cards']].forEach(([v, l]) => drawSel.append(h('option', { value: v, text: l, selected: v === drawN })));
       drawSel.addEventListener('change', () => { drawN = +drawSel.value; if (!restore()) newGame(); });
       const box = h('input', { type: 'checkbox', checked: winnable });
       box.addEventListener('change', () => { winnable = box.checked; store.set('sol:winnable', winnable); });
-      controls.push(drawSel, h('label', { class: 'chk' }, [box, 'Winnable deals']));
+      options.push(drawSel, h('label', { class: 'chk' }, [box, 'Winnable deals only']));
     }
+    root.classList.add('sol-game');
     root.append(
-      FOP.bar([h('span', { class: 'tag sol-tag', text: daily ? 'Daily solitaire' : 'Solitaire' }), clock, movesEl, scoreEl]),
-      board, status, FOP.bar(controls), statsEl);
+      h('div', { class: 'sol-top' }, [h('div', { class: 'sol-actions' }, [newBtn, undoBtn, hintBtn]), h('div', { class: 'sol-meta' }, [clockBox, movesBox, scoreBox])]),
+      board, status,
+      h('div', { class: 'sol-foot' }, options.concat([statsEl])));
 
     // Suit shapes, drawn once and reused by every card.
     board.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -378,7 +395,7 @@
       let bottom = L.tabY + L.ch;
       colBottom = [];
       game.t.forEach((col, ci) => {
-        let dStep = L.ch * 0.1, uStep = L.ch * (L.cw < 62 ? 0.31 : 0.27);
+        let dStep = L.ch * 0.1, uStep = L.ch * (L.cw < 62 ? 0.31 : 0.3);
         const downs = col.filter(c => !game.up[c]).length, ups = col.length - downs;
         const need = downs * dStep + Math.max(0, ups - 1) * uStep;
         if (need > room) { const k = room / need; dStep = Math.max(dStep * k, L.ch * 0.05); uStep = Math.max(uStep * k, L.ch * 0.19); }
@@ -463,8 +480,8 @@
 
     // ----- Game flow -----
     function updateBar() {
-      movesEl.textContent = moves + (moves === 1 ? ' move' : ' moves');
-      scoreEl.textContent = 'Score ' + score;
+      movesEl.textContent = moves;
+      scoreEl.textContent = score;
       undoBtn.disabled = !history.length || over;
       const st = store.get(statsKey(), null);
       statsEl.textContent = st && st.played ? `${daily ? 'Daily games' : 'Turn ' + drawN}: won ${st.won} of ${st.played} (${Math.round(100 * st.won / st.played)}%)` +
