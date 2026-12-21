@@ -218,7 +218,8 @@ function homePage() {
   const p = { path: '/', title: 'Free Online Puzzles: Sudoku, Crosswords, Word Search and Jigsaws', description: 'Free online puzzles for everyone: sudoku, crosswords, word searches, jigsaws and logic puzzles, plus new daily puzzles. No sign-up, play on any device.', h1: 'Free online puzzles', intro: '' };
   const daily = byPath['/daily/'].children.map(c => byPath[c]);
   const hubs = SECTIONS.filter(s => s.path !== '/daily/').map(s => byPath[s.path]);
-  const popular = ['/solitaire/', '/solitaire/spider/', '/games/mahjong/', '/solitaire/freecell/', '/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
+  const games = ['/solitaire/', '/solitaire/spider/', '/solitaire/freecell/', '/games/mahjong/'].map(x => byPath[x]);
+  const popular = ['/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
   const faq = [['Are the puzzles really free?', 'Yes. Every puzzle is free, with no sign-up and nothing to download. There are no adverts yet either; if that changes they will be kept well away from the puzzles.'],
     ['Do I need to download anything?', 'No. Puzzles run in your web browser on phones, tablets and computers.'],
     ['Is there a new puzzle every day?', 'Yes. The daily puzzles page has a new sudoku, crossword, word search, jigsaw, crowns puzzle and solitaire deal every day, the same for everyone.'],
@@ -235,6 +236,10 @@ ${HERO_ART}
 <section class="band"><div class="wrap">
 <h2>Today's puzzles</h2>
 <div class="grid daily-row">${daily.map(d => card('/', d)).join('')}</div>
+</div></section>
+<section class="band games-band"><div class="wrap">
+<div class="band-head"><h2>Games</h2><a href="${link('/', '/games/')}">All games</a></div>
+<div class="grid">${games.map(g => card('/', g)).join('')}</div>
 </div></section>
 <div class="wrap">${ad('leader', 'home-mid')}</div>
 <section class="band soft"><div class="wrap">

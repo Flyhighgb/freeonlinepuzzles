@@ -86,6 +86,10 @@ p { margin: 0 0 14px; max-width: 70ch; }
 .band { padding: 36px 0; }
 .band.soft { background: var(--soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .band h2, .content > h2 { border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.band-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); margin-bottom: 1em; }
+.band-head h2 { border-bottom: 0; margin-bottom: 0; }
+.band-head a { font-family: var(--sans); font-weight: 600; white-space: nowrap; }
+.games-band { padding-top: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 14px; }
 .card { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; text-decoration: none; position: relative; }
 .card:hover { border-color: var(--ink); }
