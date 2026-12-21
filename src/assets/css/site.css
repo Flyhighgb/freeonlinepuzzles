@@ -46,6 +46,9 @@ p { margin: 0 0 14px; max-width: 70ch; }
 .nav a:hover, .nav a[aria-current] { border-bottom-color: var(--ink); }
 .nav a.daily { background: var(--ink); color: var(--bg); border-radius: 2px; margin-left: 6px; }
 .nav-toggle { display: none; margin-left: auto; background: none; border: 1px solid var(--ink); color: var(--ink); border-radius: 2px; min-height: 44px; padding: 0 14px; font: inherit; font-weight: 600; }
+/* Eleven sections: tighten the links a little so the menu stays on one line on smaller laptops. */
+@media (min-width: 1181px) { .top .wrap { gap: 12px; } .nav a { padding: 8px 6px; font-size: 14.5px; } .nav a.daily { margin-left: 4px; } }
+@media (min-width: 1181px) and (max-width: 1260px) { .logo { font-size: 20px; } .nav a { padding: 8px 4px; font-size: 14px; } }
 @media (max-width: 1180px) {
   .nav-toggle { display: block; }
   .nav { display: none; position: absolute; left: 0; right: 0; top: 65px; background: var(--bg); border-bottom: 3px double var(--ink); flex-direction: column; padding: 6px 18px 14px; }

@@ -17,7 +17,9 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, PREVIEW ? 'preview' : 'dist');
 // Scripts each engine needs, in load order.
 const ENGINE_FILES = { sudoku: ['sudoku'], wordsearch: ['wordsearch'], crossword: ['crossword'], jigsaw: ['jigsaw'], nonogram: ['nonogram'], crowns: ['crowns'], binairo: ['binairo'], sliding: ['sliding'],
-  quiz: ['quiz'], codeword: ['crossword', 'codeword'], printsheet: ['sudoku', 'wordsearch', 'crossword', 'printsheet'] };
+  quiz: ['quiz'], codeword: ['crossword', 'codeword'], printsheet: ['sudoku', 'wordsearch', 'crossword', 'printsheet'], solitaire: ['solitaire'] };
+// Extra stylesheets an engine needs, loaded only on its pages.
+const ENGINE_CSS = { solitaire: ['solitaire'] };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byPath = Object.fromEntries(PAGES.concat(STATIC).map(p => [p.path, p]));
@@ -54,6 +56,7 @@ const ICONS = {
   quiz: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 11a5 5 0 1 1 7 4.6c-1.3.6-2 1.6-2 3V20"/><circle cx="16" cy="25" r="1.2" fill="currentColor"/></svg>',
   codeword: '<svg viewBox="0 0 32 32" width="30" height="30"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="17" y="4" width="11" height="11" rx="2"/><rect x="4" y="17" width="11" height="11" rx="2"/></g><text x="7" y="13" font-size="8" font-weight="800" fill="currentColor" font-family="sans-serif">12</text><text x="20" y="13" font-size="8" font-weight="800" fill="currentColor" font-family="sans-serif">7</text><text x="8" y="26" font-size="9" font-weight="800" fill="currentColor" font-family="sans-serif">A</text></svg>',
   printsheet: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M9 12V4h14v8M9 23H5V12h22v11h-4"/><rect x="9" y="19" width="14" height="9"/></svg>',
+  solitaire: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="14" height="20" rx="2" transform="rotate(-10 11 17)"/><rect x="14" y="5" width="14" height="20" rx="2"/><path fill="currentColor" stroke="none" d="M21 10c1.6 2.2 4 3.4 4 5.6a2 2 0 0 1-3.4 1.4l.6 2.4h-2.4l.6-2.4A2 2 0 0 1 17 15.6c0-2.2 2.4-3.4 4-5.6z"/></svg>',
   hub: '<svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor"><circle cx="10" cy="10" r="4"/><circle cx="22" cy="10" r="4"/><circle cx="10" cy="22" r="4"/><circle cx="22" cy="22" r="4"/></svg>'
 };
 const LOGO = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 10.5h27M1.5 19.5h27M10.5 1.5v27M19.5 1.5v27" stroke="currentColor" stroke-width="1"/><rect x="10.5" y="10.5" width="9" height="9" fill="currentColor"/><rect x="19.5" y="1.5" width="9" height="9" fill="currentColor"/><rect x="1.5" y="19.5" width="9" height="9" fill="currentColor"/></svg>';
@@ -90,7 +93,7 @@ ${PREVIEW ? '<meta name="claude:search" content="Preview of a free online puzzle
 <meta property="og:url" content="${canonical}">
 <meta name="theme-color" content="#faf7f0">
 <link rel="icon" href="${asset(p.path, 'favicon.svg')}" type="image/svg+xml">
-<link rel="stylesheet" href="${asset(p.path, 'css/site.css')}">
+<link rel="stylesheet" href="${asset(p.path, 'css/site.css')}">${(p.engine && ENGINE_CSS[p.engine] || []).map(f => `\n<link rel="stylesheet" href="${asset(p.path, 'css/' + f + '.css')}">`).join('')}
 <script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld)}</script>
 </head>
 <body>
@@ -212,10 +215,10 @@ function homePage() {
   const p = { path: '/', title: 'Free Online Puzzles: Sudoku, Crosswords, Word Search and Jigsaws', description: 'Free online puzzles for everyone: sudoku, crosswords, word searches, jigsaws and logic puzzles, plus new daily puzzles. No sign-up, play on any device.', h1: 'Free online puzzles', intro: '' };
   const daily = byPath['/daily/'].children.map(c => byPath[c]);
   const hubs = SECTIONS.filter(s => s.path !== '/daily/').map(s => byPath[s.path]);
-  const popular = ['/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
+  const popular = ['/solitaire/', '/quiz/christmas-quiz-questions/', '/word-search/christmas/', '/crosswords/codeword/', '/printable/puzzle-book/', '/jigsaw-puzzles/christmas/', '/logic-puzzles/crowns/', '/crosswords/kriss-kross/', '/sudoku/6x6/', '/kids/4x4-sudoku/', '/seniors/large-print-word-search/', '/word-search/burns-night/', '/sudoku/expert/', '/logic-puzzles/nonogram/', '/jigsaw-puzzles/100-piece/', '/kids/ks2-word-search/'].map(x => byPath[x]);
   const faq = [['Are the puzzles really free?', 'Yes. Every puzzle is free, with no sign-up and nothing to download. There are no adverts yet either; if that changes they will be kept well away from the puzzles.'],
     ['Do I need to download anything?', 'No. Puzzles run in your web browser on phones, tablets and computers.'],
-    ['Is there a new puzzle every day?', 'Yes. The daily puzzles page has a new sudoku, crossword, word search, jigsaw and crowns puzzle every day, the same for everyone.'],
+    ['Is there a new puzzle every day?', 'Yes. The daily puzzles page has a new sudoku, crossword, word search, jigsaw, crowns puzzle and solitaire deal every day, the same for everyone.'],
     ['Are the puzzles suitable for children?', 'Yes. The kids section has 4×4 sudoku, phonics, KS1 and KS2 word searches and easy jigsaws.']];
   p.faq = faq;
   return head(p) + `<main>

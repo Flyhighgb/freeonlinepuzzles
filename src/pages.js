@@ -87,6 +87,16 @@ const ENGINES = {
       ['Can I get a PDF?', 'Yes. Press Print and choose Save as PDF (or Microsoft Print to PDF) as the printer.'],
       ['Are the answers included?', 'Yes. Answers print on a separate last page, and you can switch them off.']]
   },
+  solitaire: {
+    name: 'Solitaire', colour: '#1d6343',
+    howto: ['Build four piles on the foundations at the top right, one for each suit, from Ace up to King.', 'On the seven columns, stack cards downwards in alternating colours, such as a red 6 on a black 7.', 'Only a King, or a run that starts with a King, can go into an empty column.', 'Tap the stock at the top left to turn over cards. When it runs out, tap the empty space to turn the pile back over.', 'Drag cards to move them, or tap a card to send it to the best place. Win by getting all 52 cards onto the foundations.'],
+    tips: ['Turn over face-down cards whenever you can. They hide the cards you need.', 'Do not rush low cards onto the foundations if a card of the other colour may need to sit on them.', 'Only empty a column when you have a King ready to fill it.', 'Stuck? Press Hint, or undo as many moves as you like. Keyboard: D or Space turns the stock, Z undoes, H gives a hint.'],
+    faq: [['Is this solitaire free?', 'Yes. It is free to play with no download and no sign-up, on phone, tablet or computer.'],
+      ['Is solitaire the same as patience?', 'Yes. In the UK the card game is traditionally called patience, and in America solitaire. This is Klondike, the version most people know.'],
+      ['Can every game be won?', 'Not every shuffle can be won. With Winnable deals switched on, our solver plays each deal through before you see it, so there is always a way to win.'],
+      ['What is the difference between turn 1 and turn 3?', 'Turn 1 deals one card at a time from the stock and is the easier game. Turn 3 deals three at a time and only the top one can be played, which makes it much harder.'],
+      ['Does it save my game?', 'Yes. Your game, stats and winning streak are saved in your own browser, so you can close the page and carry on later.']]
+  },
   sliding: {
     name: 'Sliding puzzle', colour: '#2443d6',
     howto: ['Slide the tiles into order from 1 in the top left.', 'Tap a tile next to the gap to slide it. Tap further along the same row or column to slide several.', 'Arrow keys also work.', 'Tiles in the right place turn orange.'],
@@ -102,6 +112,7 @@ const SECTIONS = [
   { path: '/word-search/', label: 'Word search' },
   { path: '/crosswords/', label: 'Crosswords' },
   { path: '/jigsaw-puzzles/', label: 'Jigsaws' },
+  { path: '/solitaire/', label: 'Solitaire' },
   { path: '/logic-puzzles/', label: 'Logic puzzles' },
   { path: '/quiz/', label: 'Quizzes' },
   { path: '/printable/', label: 'Printable' },
@@ -243,6 +254,15 @@ const PAGES = [
     'Free Christmas jigsaw puzzles online. Snowy villages and decorated trees with real interlocking pieces. 12 to 150 pieces.',
     'Christmas jigsaw puzzles', 'Snowy cottages, twinkling trees and falling snow. Press New picture for another festive scene.', { keyword: 'christmas jigsaw puzzles free online' }),
 
+  // ---------- Solitaire ----------
+  P('/solitaire/', 'solitaire', { draw: 1 }, 'Solitaire Free Online: Classic Klondike Patience | Free Online Puzzles',
+    'Play classic solitaire (patience) free online. Klondike with turn 1 or turn 3, winnable deals, unlimited undo and hints. No download, no sign-up.',
+    'Free solitaire', 'Classic Klondike patience, the card game everyone knows. Drag cards or tap them to move, undo as often as you like, and keep Winnable deals switched on so every game can be won.',
+    { hub: true, keyword: 'solitaire free online / patience card game' }),
+  P('/solitaire/turn-3/', 'solitaire', { draw: 3 }, 'Solitaire Turn 3: Free Klondike Draw Three Online | Free Online Puzzles',
+    'Play Klondike solitaire turn 3 (draw three) free online. The classic harder way to play patience, with undo, hints and winnable deals.',
+    'Solitaire turn 3', 'The traditional, harder way to play: three cards come off the stock at a time, and only the top one can be played.', { keyword: 'solitaire turn 3' }),
+
   // ---------- Logic puzzles ----------
   P('/logic-puzzles/', null, null, 'Free Logic Puzzles Online | Free Online Puzzles',
     'Free logic puzzles to play online: nonograms, crowns (queens-style), binairo and sliding puzzles. Unlimited puzzles, no sign-up.',
@@ -286,7 +306,7 @@ const PAGES = [
   P('/seniors/', null, null, 'Free Puzzles for Seniors: Large Print Brain Games | Free Online Puzzles',
     'Free puzzles for seniors with large print and easy controls: word search, sudoku, crosswords and jigsaws. Brain games, no sign-up.',
     'Free puzzles for seniors', 'Big letters and numbers, plain controls and no clock counting down. Take as long as you like.',
-    { hub: true, keyword: 'brain games for seniors free', children: ['/seniors/large-print-word-search/', '/seniors/large-print-sudoku/', '/seniors/easy-crossword/', '/seniors/jigsaw-puzzles/', '/crosswords/kriss-kross/', '/printable/large-print-sudoku/', '/printable/puzzle-book/'] }),
+    { hub: true, keyword: 'brain games for seniors free', children: ['/seniors/large-print-word-search/', '/seniors/large-print-sudoku/', '/seniors/easy-crossword/', '/seniors/jigsaw-puzzles/', '/solitaire/', '/crosswords/kriss-kross/', '/printable/large-print-sudoku/', '/printable/puzzle-book/'] }),
   P('/seniors/large-print-word-search/', 'wordsearch', { theme: 'random', level: 'easy', large: true }, 'Large Print Word Search for Seniors: Free Online | Free Online Puzzles',
     'Large print word search puzzles for seniors. Big letters, easy grids and words going across and down. Free online.',
     'Large print word search', 'Extra-large letters in a 9×9 grid, with words going across and down only.', { keyword: 'large print word search for seniors' }),
@@ -302,9 +322,9 @@ const PAGES = [
 
   // ---------- Daily ----------
   P('/daily/', null, null, 'Daily Puzzles: Free New Puzzles Every Day | Free Online Puzzles',
-    'Free daily puzzles: a new sudoku, crossword, codeword, word search, jigsaw and crowns puzzle every day, the same for everyone.',
-    'Daily puzzles', 'Six new puzzles every day, the same for everyone. Come back tomorrow for the next set.',
-    { hub: true, daily: true, keyword: 'daily puzzles free', children: ['/daily/sudoku/', '/daily/crossword/', '/daily/word-search/', '/daily/jigsaw/', '/daily/crowns/', '/daily/codeword/'] }),
+    'Free daily puzzles: a new sudoku, crossword, codeword, word search, jigsaw, crowns puzzle and solitaire deal every day, the same for everyone.',
+    'Daily puzzles', 'Seven new puzzles every day, the same for everyone. Come back tomorrow for the next set.',
+    { hub: true, daily: true, keyword: 'daily puzzles free', children: ['/daily/sudoku/', '/daily/crossword/', '/daily/word-search/', '/daily/jigsaw/', '/daily/crowns/', '/daily/codeword/', '/daily/solitaire/'] }),
   P('/daily/sudoku/', 'sudoku', { level: 'medium', daily: true }, 'Daily Sudoku Free: Today\'s Puzzle | Free Online Puzzles',
     'Play today\'s free daily sudoku. A new medium puzzle every day, the same for everyone.', 'Daily sudoku', 'Today\'s sudoku. Same puzzle for everyone, new every day at midnight.', { blurb: 'Medium difficulty, 9×9.', keyword: 'daily sudoku free', doneKey: 'sudoku-daily' }),
   P('/daily/crossword/', 'crossword', { daily: true }, 'Daily Quick Crossword Free | Free Online Puzzles',
@@ -316,7 +336,9 @@ const PAGES = [
   P('/daily/crowns/', 'crowns', { level: 'medium', daily: true }, 'Daily Crowns Puzzle | Free Online Puzzles',
     'Play today\'s free daily crowns logic puzzle. One crown per row, column and region.', 'Daily crowns', 'Today\'s crowns puzzle. New every day at midnight.', { blurb: 'One crown in every row, column and colour.', doneKey: 'crowns-daily' }),
   P('/daily/codeword/', 'codeword', { daily: true }, 'Daily Codeword Puzzle Free | Free Online Puzzles',
-    'Play today\'s free daily codeword. Crack the number code to fill the grid. New every day.', 'Daily codeword', 'Today\'s codeword. New every day at midnight.', { blurb: 'Crack the number code, letter by letter.', doneKey: 'codeword-daily' })
+    'Play today\'s free daily codeword. Crack the number code to fill the grid. New every day.', 'Daily codeword', 'Today\'s codeword. New every day at midnight.', { blurb: 'Crack the number code, letter by letter.', doneKey: 'codeword-daily' }),
+  P('/daily/solitaire/', 'solitaire', { draw: 1, daily: true }, 'Daily Solitaire Free: Today\'s Deal | Free Online Puzzles',
+    'Play today\'s free daily solitaire. A winnable Klondike patience deal every day, the same for everyone.', 'Daily solitaire', 'Today\'s deal is the same for everyone and can always be won. New every day at midnight.', { blurb: 'A winnable deal, turn one card at a time.', keyword: 'daily solitaire', doneKey: 'solitaire-daily' })
 ];
 
 // CONTACT_EMAIL: set this to show a contact line on the About and Privacy pages.
