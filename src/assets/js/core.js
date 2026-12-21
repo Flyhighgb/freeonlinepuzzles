@@ -108,6 +108,27 @@
     return h('div', { class: 'bar' }, items);
   }
 
+  // Easter Sunday for a year (anonymous Gregorian algorithm), as a local Date.
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), hh = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451);
+    const month = Math.floor((hh + l - 7 * m + 114) / 31), day = ((hh + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
+  }
+  // Home page: show seasonal puzzles when one of the listed dates is near.
+  function showSeason(el) {
+    let list; try { list = JSON.parse(el.dataset.season); } catch (e) { return; }
+    const now = new Date(); now.setHours(12, 0, 0, 0);
+    const md = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const days = Math.round((now - easter(now.getFullYear())) / 864e5);
+    const hit = list.find(s => s.easter ? days >= s.easter[0] && days <= s.easter[1] : md >= s.from && md <= s.to);
+    if (!hit) return;
+    el.append(h('strong', { text: 'For ' + hit.label + ':' }));
+    hit.links.forEach(([name, href]) => el.append(h('a', { href, text: name })));
+    el.hidden = false;
+  }
+
   // Each puzzle registers itself; the page mounts whichever one it names.
   const puzzles = {};
   window.FOP = { rng, hash, today, prettyDate, shuffle, store, h, fmtTime, timer, win, markDone, bar, puzzles,
@@ -125,6 +146,8 @@
     document.querySelectorAll('[data-today]').forEach(el => { el.textContent = prettyDate(); });
     const done = store.get('done:' + today(), {});
     document.querySelectorAll('[data-done]').forEach(el => { if (done[el.dataset.done]) el.classList.add('is-done'); });
+    const season = document.querySelector('[data-season]');
+    if (season) showSeason(season);
     const navBtn = document.querySelector('.nav-toggle');
     if (navBtn) navBtn.addEventListener('click', () => {
       const open = document.body.classList.toggle('nav-open');

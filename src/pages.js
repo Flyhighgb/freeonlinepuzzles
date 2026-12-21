@@ -129,11 +129,11 @@ const PAGES = [
   // ---------- Sudoku ----------
   P('/sudoku/', 'sudoku', { level: 'medium' }, 'Free Sudoku Online: Play Unlimited Puzzles | Free Online Puzzles',
     'Play free sudoku online with unlimited puzzles from easy to expert. Notes, hints, undo and a timer. No sign-up, works on any device.',
-    'Free sudoku online', 'Classic 9×9 sudoku with a brand new puzzle every time you press the button. Pick a difficulty below, or try the smaller 6×6 and 4×4 grids.',
+    'Free sudoku online', 'Classic 9×9 sudoku. Press New puzzle and you get a different grid every time. Pick a difficulty below, or try the smaller 6×6 and 4×4 grids.',
     { hub: true, keyword: 'free sudoku online UK' }),
   P('/sudoku/easy/', 'sudoku', { level: 'easy' }, 'Easy Sudoku Online Free | Free Online Puzzles',
     'Easy sudoku puzzles to play free online, with 40 starting numbers so you can relax and solve. Unlimited puzzles, hints and notes.',
-    'Easy sudoku', 'Gentle 9×9 puzzles with lots of numbers to start you off. Perfect for a coffee break or for learning the ropes.'),
+    'Easy sudoku', 'About 40 numbers already filled in, so most squares fall out from simple scanning. A good grid to warm up on, or to teach someone the rules.'),
   P('/sudoku/hard/', 'sudoku', { level: 'hard' }, 'Hard Sudoku Free Online | Free Online Puzzles',
     'Hard sudoku puzzles free online with around 27 clues. Unlimited grids, each with one unique solution. Notes, undo and timer.',
     'Hard sudoku', 'Fewer clues and deeper logic. You will need notes and patience for these.', { keyword: 'hard sudoku free online' }),
@@ -142,7 +142,7 @@ const PAGES = [
     'Expert sudoku', 'Our toughest grids, starting from just 23 numbers. Every puzzle is checked to have a single solution.', { keyword: 'expert sudoku online' }),
   P('/sudoku/6x6/', 'sudoku', { level: 'medium', size: 6 }, '6x6 Sudoku Online Free | Free Online Puzzles',
     'Play 6x6 sudoku free online. Fill each row, column and 2×3 box with 1 to 6. A quicker sudoku that is great for beginners and children.',
-    '6×6 sudoku', 'A smaller grid with the numbers 1 to 6 and six 2×3 boxes. Quicker than classic sudoku and a great way to learn.', { keyword: '6x6 sudoku' }),
+    '6×6 sudoku', 'The numbers 1 to 6 in six 2×3 boxes. Takes a few minutes rather than twenty, and it is how a lot of children learn sudoku at school.', { keyword: '6x6 sudoku' }),
   P('/sudoku/beginners/', 'sudoku', { level: 'easy' }, 'Sudoku for Beginners: How to Solve Sudoku | Free Online Puzzles',
     'New to sudoku? Learn how to solve sudoku step by step, then practise on free easy puzzles with hints and mistake checking.',
     'Sudoku for beginners', 'Never played before? Read the four rules and three techniques below, then practise on an easy grid. Mistakes are highlighted so you can learn as you go.',
@@ -249,7 +249,7 @@ const PAGES = [
     { hub: true, keyword: 'free jigsaw puzzles online' }),
   P('/jigsaw-puzzles/100-piece/', 'jigsaw', { pieces: 100 }, '100 Piece Jigsaw Online Free | Free Online Puzzles',
     'Play a 100 piece jigsaw puzzle free online. Real interlocking pieces, a guide picture and a timer. New pictures every time.',
-    '100 piece jigsaw', 'A proper 100 piece challenge you can finish in one sitting. Corners and edges first!', { keyword: '100 piece jigsaw online' }),
+    '100 piece jigsaw', 'A hundred pieces, which most people finish in half an hour or so. Do the edges first.', { keyword: '100 piece jigsaw online' }),
   P('/jigsaw-puzzles/christmas/', 'jigsaw', { pieces: 48, scene: 'christmas' }, 'Christmas Jigsaw Puzzles Free Online | Free Online Puzzles',
     'Free Christmas jigsaw puzzles online. Snowy villages and decorated trees with real interlocking pieces. 12 to 150 pieces.',
     'Christmas jigsaw puzzles', 'Snowy cottages, twinkling trees and falling snow. Press New picture for another festive scene.', { keyword: 'christmas jigsaw puzzles free online' }),
@@ -266,7 +266,7 @@ const PAGES = [
   // ---------- Logic puzzles ----------
   P('/logic-puzzles/', null, null, 'Free Logic Puzzles Online | Free Online Puzzles',
     'Free logic puzzles to play online: nonograms, crowns (queens-style), binairo and sliding puzzles. Unlimited puzzles, no sign-up.',
-    'Free logic puzzles', 'Pure reasoning, no words or maths needed. Every puzzle can be solved by logic alone, and there is always another one waiting.',
+    'Free logic puzzles', 'No words and no sums, just working things out. Every one can be solved without guessing.',
     { hub: true, keyword: 'logic puzzles for adults free', children: ['/logic-puzzles/crowns/', '/logic-puzzles/binairo/', '/logic-puzzles/nonogram/', '/logic-puzzles/sliding-puzzle/', '/sudoku/'] }),
   P('/logic-puzzles/crowns/', 'crowns', { level: 'medium' }, 'Crowns Puzzle Unlimited: Free Queens-Style Logic Game | Free Online Puzzles',
     'Play unlimited crowns puzzles free. Place one crown in every row, column and colour region with no two touching. A queens-style logic puzzle.',
@@ -284,11 +284,11 @@ const PAGES = [
   // ---------- Kids ----------
   P('/kids/', null, null, 'Free Puzzles for Kids Online | Free Online Puzzles',
     'Free online puzzles for kids: 4x4 sudoku, animal and phonics word searches, KS1 and KS2 word searches and jigsaws.',
-    'Free puzzles for kids', 'Child-friendly puzzles that build reading, spelling and logic. Big buttons, simple rules and no sign-up.',
+    'Free puzzles for kids', 'Word searches built from the KS1 and KS2 spelling lists, phonics sounds, and a 4×4 sudoku for little ones. Big buttons and nothing to sign up for.',
     { hub: true, keyword: 'puzzles for kids free online', children: ['/kids/4x4-sudoku/', '/kids/animal-word-search/', '/kids/phonics-word-search/', '/kids/ks1-word-search/', '/kids/ks2-word-search/', '/sudoku/6x6/', '/jigsaw-puzzles/'] }),
   P('/kids/4x4-sudoku/', 'sudoku', { level: 'easy', size: 4, large: true }, '4x4 Sudoku for Kids: Free Online | Free Online Puzzles',
     'Free 4x4 sudoku for kids. Fill each row, column and box with 1 to 4. The perfect first sudoku for young children.',
-    '4×4 sudoku for kids', 'The perfect first sudoku. Only the numbers 1 to 4, big squares and mistakes shown in red.', { keyword: '4x4 sudoku for kids' }),
+    '4×4 sudoku for kids', 'A first sudoku for young children. Only the numbers 1 to 4, big squares, and wrong answers turn red.', { keyword: '4x4 sudoku for kids' }),
   P('/kids/animal-word-search/', 'wordsearch', { theme: 'kids', level: 'easy', large: true, label: 'Animals and things' }, 'Animal Word Search for Kids: Free Online | Free Online Puzzles',
     'Easy animal word search for kids. Short words, big letters and words only going across and down. Free to play online.',
     'Animal word search for kids', 'Short, simple words with big letters. Words only go across and down.', { keyword: 'animal word search for kids' }),
@@ -305,7 +305,7 @@ const PAGES = [
   // ---------- Seniors ----------
   P('/seniors/', null, null, 'Free Puzzles for Seniors: Large Print Brain Games | Free Online Puzzles',
     'Free puzzles for seniors with large print and easy controls: word search, sudoku, crosswords and jigsaws. Brain games, no sign-up.',
-    'Free puzzles for seniors', 'Large print, clear controls and no time pressure. Brain games to enjoy at your own pace.',
+    'Free puzzles for seniors', 'Big letters and numbers, plain controls and no clock counting down. Take as long as you like.',
     { hub: true, keyword: 'brain games for seniors free', children: ['/seniors/large-print-word-search/', '/seniors/large-print-sudoku/', '/seniors/easy-crossword/', '/seniors/jigsaw-puzzles/', '/solitaire/', '/crosswords/kriss-kross/', '/printable/large-print-sudoku/', '/printable/puzzle-book/'] }),
   P('/seniors/large-print-word-search/', 'wordsearch', { theme: 'random', level: 'easy', large: true }, 'Large Print Word Search for Seniors: Free Online | Free Online Puzzles',
     'Large print word search puzzles for seniors. Big letters, easy grids and words going across and down. Free online.',
@@ -326,26 +326,37 @@ const PAGES = [
     'Daily puzzles', 'Seven new puzzles every day, the same for everyone. Come back tomorrow for the next set.',
     { hub: true, daily: true, keyword: 'daily puzzles free', children: ['/daily/sudoku/', '/daily/crossword/', '/daily/word-search/', '/daily/jigsaw/', '/daily/crowns/', '/daily/codeword/', '/daily/solitaire/'] }),
   P('/daily/sudoku/', 'sudoku', { level: 'medium', daily: true }, 'Daily Sudoku Free: Today\'s Puzzle | Free Online Puzzles',
-    'Play today\'s free daily sudoku. A new medium puzzle every day, the same for everyone.', 'Daily sudoku', 'Today\'s sudoku. Same puzzle for everyone, new every day at midnight.', { keyword: 'daily sudoku free', doneKey: 'sudoku-daily' }),
+    'Play today\'s free daily sudoku. A new medium puzzle every day, the same for everyone.', 'Daily sudoku', 'Today\'s sudoku. Same puzzle for everyone, new every day at midnight.', { blurb: 'Medium difficulty, 9×9.', keyword: 'daily sudoku free', doneKey: 'sudoku-daily' }),
   P('/daily/crossword/', 'crossword', { daily: true }, 'Daily Quick Crossword Free | Free Online Puzzles',
-    'Play today\'s free daily quick crossword. General knowledge clues, new every day.', 'Daily crossword', 'Today\'s quick crossword. New every day at midnight.', { doneKey: 'crossword-daily' }),
+    'Play today\'s free daily quick crossword. General knowledge clues, new every day.', 'Daily crossword', 'Today\'s quick crossword. New every day at midnight.', { blurb: 'General knowledge clues, one grid.', doneKey: 'crossword-daily' }),
   P('/daily/word-search/', 'wordsearch', { theme: 'random', level: 'medium', daily: true }, 'Daily Word Search Free | Free Online Puzzles',
-    'Play today\'s free daily word search. A new themed puzzle every day.', 'Daily word search', 'Today\'s themed word search. New every day at midnight.', { doneKey: 'wordsearch-daily' }),
+    'Play today\'s free daily word search. A new themed puzzle every day.', 'Daily word search', 'Today\'s themed word search. New every day at midnight.', { blurb: 'A different theme each day.', doneKey: 'wordsearch-daily' }),
   P('/daily/jigsaw/', 'jigsaw', { pieces: 48, daily: true }, 'Daily Jigsaw Puzzle Free | Free Online Puzzles',
-    'Play today\'s free daily jigsaw puzzle online. A new picture every day.', 'Daily jigsaw', 'Today\'s picture, in as many pieces as you like.', { keyword: 'daily jigsaw puzzle free', doneKey: 'jigsaw-daily' }),
+    'Play today\'s free daily jigsaw puzzle online. A new picture every day.', 'Daily jigsaw', 'Today\'s picture, in as many pieces as you like.', { blurb: 'One picture, cut as fine as you want.', keyword: 'daily jigsaw puzzle free', doneKey: 'jigsaw-daily' }),
   P('/daily/crowns/', 'crowns', { level: 'medium', daily: true }, 'Daily Crowns Puzzle | Free Online Puzzles',
-    'Play today\'s free daily crowns logic puzzle. One crown per row, column and region.', 'Daily crowns', 'Today\'s crowns puzzle. New every day at midnight.', { doneKey: 'crowns-daily' }),
+    'Play today\'s free daily crowns logic puzzle. One crown per row, column and region.', 'Daily crowns', 'Today\'s crowns puzzle. New every day at midnight.', { blurb: 'One crown in every row, column and colour.', doneKey: 'crowns-daily' }),
   P('/daily/codeword/', 'codeword', { daily: true }, 'Daily Codeword Puzzle Free | Free Online Puzzles',
-    'Play today\'s free daily codeword. Crack the number code to fill the grid. New every day.', 'Daily codeword', 'Today\'s codeword. New every day at midnight.', { doneKey: 'codeword-daily' }),
+    'Play today\'s free daily codeword. Crack the number code to fill the grid. New every day.', 'Daily codeword', 'Today\'s codeword. New every day at midnight.', { blurb: 'Crack the number code, letter by letter.', doneKey: 'codeword-daily' }),
   P('/daily/solitaire/', 'solitaire', { draw: 1, daily: true }, 'Daily Solitaire Free: Today\'s Deal | Free Online Puzzles',
-    'Play today\'s free daily solitaire. A winnable Klondike patience deal every day, the same for everyone.', 'Daily solitaire', 'Today\'s deal is the same for everyone and can always be won. New every day at midnight.', { keyword: 'daily solitaire', doneKey: 'solitaire-daily' })
+    'Play today\'s free daily solitaire. A winnable Klondike patience deal every day, the same for everyone.', 'Daily solitaire', 'Today\'s deal is the same for everyone and can always be won. New every day at midnight.', { blurb: 'A winnable deal, turn one card at a time.', keyword: 'daily solitaire', doneKey: 'solitaire-daily' })
 ];
 
+// CONTACT_EMAIL: set this to show a contact line on the About and Privacy pages.
+const CONTACT_EMAIL = '';
+const contact = CONTACT_EMAIL ? `<p>You can email me at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>` : '';
 const STATIC = [
-  { path: '/about/', title: 'About Free Online Puzzles', description: 'About freeonlinepuzzles.co.uk: free, original puzzles for everyone.', h1: 'About Free Online Puzzles',
-    body: '<p>Free Online Puzzles is a UK puzzle site with one simple aim: to be the easiest place on the internet to find a good puzzle and start playing straight away. No downloads, no sign-up and no paywalls.</p><p>Every puzzle on the site is generated by our own code. Sudoku grids are checked for a single solution, crosswords are built fresh from our clue bank, and jigsaw pictures are painted by the site itself.</p><p>The site is free because it is supported by advertising. We keep ads in clearly marked spaces away from the puzzles.</p>' },
-  { path: '/privacy/', title: 'Privacy and Cookies | Free Online Puzzles', description: 'How freeonlinepuzzles.co.uk uses cookies and data.', h1: 'Privacy and cookies',
-    body: '<p><strong>Draft for review before launch.</strong></p><p>Your puzzle progress, best times and settings are saved only in your own browser (local storage). We do not have accounts and do not collect your name or email address.</p><p>When advertising is switched on, our advertising partners may use cookies to show and measure ads. Visitors in the UK and EEA will be asked for consent first through a cookie banner, and can change their choice at any time.</p><p>Contact details for privacy questions will be added here before launch.</p>' }
+  { path: '/about/', title: 'About Free Online Puzzles', description: 'Who runs freeonlinepuzzles.co.uk and why: a one-person UK puzzle site with no sign-up and no paywalls.', h1: 'About this site',
+    body: '<p>Hello, I\'m Jim, and I run Free Online Puzzles from here in the UK.</p>'
+      + '<p>I started it because finding a decent sudoku or word search online usually means getting past pop-ups, sign-up boxes and apps that want your email address first. I wanted somewhere you could open a page and just start, the way you would with the puzzle page of a newspaper.</p>'
+      + '<p>The puzzles are made by the site itself rather than copied out of books. Each sudoku grid is checked so it has only one answer, the crosswords are put together from a clue list that keeps growing, and the jigsaw pictures are drawn by the site too. There are themed ones for the British calendar as well, from Burns Night through to Bonfire Night and Christmas.</p>'
+      + '<p>It is a one-person site, so if something is broken, a clue is wrong, or there is a puzzle you would like that I haven\'t got, please tell me.</p>' + contact },
+  { path: '/privacy/', title: 'Privacy and Cookies | Free Online Puzzles', description: 'How freeonlinepuzzles.co.uk handles your data: no accounts, no cookies, progress saved on your own device.', h1: 'Privacy and cookies',
+    body: '<p class="muted">Last updated 21 December 2026.</p>'
+      + '<h2>The short version</h2><p>This site does not set cookies, has no accounts and never asks for your name or email address.</p>'
+      + '<h2>Your puzzle progress</h2><p>Your progress, best times and settings are kept in your own browser\'s local storage, on your device. They are not sent to me. Clearing your browser data removes them.</p>'
+      + '<h2>Hosting</h2><p>The site is hosted by Cloudflare, which handles basic request information such as IP addresses in order to deliver pages and block attacks. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare\'s privacy policy</a>.</p>'
+      + '<h2>Advertising</h2><p>There are no adverts on the site at the moment. If that changes, this page will be updated first, and visitors in the UK and EEA will be asked for consent before any advertising cookies are set.</p>'
+      + (contact ? '<h2>Questions</h2>' + contact : '') }
 ];
 
 module.exports = { ENGINES, SECTIONS, PAGES, STATIC, QUIZZES };
