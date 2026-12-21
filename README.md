@@ -10,7 +10,7 @@ Static puzzle site. No framework, no dependencies, Node 18+ to build.
 Build:
     node src/build.js             # -> dist/   (production, clean URLs, upload this folder)
     node src/build.js --preview   # -> preview/ (relative links, open preview/index.html locally)
-    node src/build.js --no-ads    # hide ad placeholders
+    node src/build.js --ads       # show ad slots (off by default until ads and a cookie banner are set up)
 
 Ads: each `<div class="ad" data-ad-slot="...">` reserves fixed space (no layout shift).
 Swap in AdSense/network tags there once approved; a consent banner (CMP) is required for UK/EEA visitors first.
